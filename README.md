@@ -2,7 +2,7 @@
 
 Predicts **future inactivity** (a behavioural proxy for disengagement; EdNet has no confirmed dropout labels) from a student's early activity, compares Logistic Regression, Random Forest and Gradient Boosting against a simple recency baseline, and serves results in a Streamlit dashboard.
 
-> Status: Phase 0 (scaffolding) complete. See `HANDOFF.md` for current state and `CLAUDE.md` for conventions.
+> Status: data pipeline, cohort/target (K=7, H=30, >=5 events, >=2 active days) and feature table are done; models and dashboard are next. See `HANDOFF.md` for current state, `docs/methodology.md` for the method and its limitations, and `CLAUDE.md` for conventions.
 
 ## Setup (Windows PowerShell; Python ≥3.11)
 ```powershell

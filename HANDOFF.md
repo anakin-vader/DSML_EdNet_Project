@@ -1,14 +1,14 @@
 # HANDOFF.md — cross-device continuation
 
-_Last updated: 2026-10-26 (laptop). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
+_Last updated: 2026-10-26 (desktop, evening). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
 
 ## Status
 | Phase | State |
 |---|---|
 | 0 Setup / scaffolding | **Done & verified** (pushed state: see "Sync") |
-| 1 Verification + event cache + clock-test inputs | **Code done, 16 tests pass, run on 3,000-user sample (seed 42, 24 s). Full-archive run NOT done — desktop task** |
-| 2 Pilot (cohort/target on 3k sample) | **Done on sample; recommendation awaiting your approval; K,H not locked (lock after full-data re-run)** |
-| 3 Cohort + features | not started |
+| 1 Verification + event cache + clock-test inputs | **Done on the FULL archive** (297,915 users, 131.4 M events, 442 s, 8 workers). Cache in `data/full/` (0.88 GB, git-ignored). Results below. |
+| 2 Pilot (cohort/target) | **Done and LOCKED on the FULL archive** (approved 2026-10-26: K=7, H=30, m=5, >=2 active days; config updated). `pipeline/phase2_full.py` reproduces the 3k pilot exactly. |
+| 3 Cohort + features | **Done and verified** (72 features, 47,139 primary users, user-level splits, 38 tests pass). See "Phase 3 results". Models NOT trained. |
 | 4 Baselines + models | not started |
 | 5 Dashboard | not started |
 | 6 Tests/docs hardening | scaffold only |
@@ -51,6 +51,71 @@ Code: `data/{schema,archive,events,verify}.py`, `pipeline/{event_cache,phase1}.p
 - Caveat to state in the report: eligibility to the primary cohort is conditioned on having returned on a second day, so results describe engaged-but-fragile learners, not all users.
 - Decision needed from you: approve this primary (or choose another), then Phase 3 proceeds on the desktop after the full Phase 1 run.
 
+## FULL-archive results (desktop, 2026-10-26) — supersedes the sample numbers above where they differ
+Reports (aggregate only, tracked): `reports/phase1_full/verification.json`, `reports/phase2_full/{pilot.md,pilot.json}`. Code: `pipeline/phase2_full.py`, `tests/test_phase2_full.py` (28 tests pass).
+
+**Phase 1 (verified).** ZIP CRC clean (`testzip` = None); 297,915 CSVs, 6.10 GB uncompressed; streamed, never extracted. 60/60 chunks complete; shard rows = report exactly (131,441,538 events, 297,915 users; `user_summary.parquet` 297,915 rows). 0 bad timestamps, 0 unseen action/source/platform values, 0 `respond` rows without an answer, no user with a single event. Missing values are structural (0 columns partially null per action), as in the pilot. Exact-duplicate rows 461,237 (0.35%; key-duplicates 461,508); after dedup 130,980,030 events; in the K=7,H=14 illustration 8,528 users' counts change, 14 change min-event eligibility, **0 change active days or label**.
+*Full vs 3k sample:* events/user median 31 / p95 1,845 vs 1,990 (identical median; sample lacked the extreme tail: max 203,338 vs 46,075, which is why duplicate share is 0.35% vs 0.19%); median span 0.0033 d both; active days median 1, p75 2 both; null shares within 2.2 pt; vocabulary identical. The sample was representative except for the heavy tail.
+
+**Timestamps / right edge (new, important).** Real data end is **2019-11-27**: daily events ~360 k until 11-23, 254 k on 11-26, 64 k on 11-27, then only 24-68 events/day on 11-28..12-01 (stragglers). First-time users per day collapse the same way (255 on 11-26, 4 on 11-27). The global max (2019-12-01 21:15 UTC) is therefore a few stray events; the "final-7d vs prior-30d = 0.30" ratio is an artifact of that edge (the sample's 0.79 was not meaningful). A sharp common end date, 0 users before 2018-08-27, 42 first events on that start day, diurnal peak/trough 9.5x and weekday CV 0.085 are **strong evidence for a shared calendar** (random per-user shifts would blur the edge). `timestamps_shared_clock` is still `null` in config — recommend setting `true`, awaiting your approval. Censoring guard `anchor+H <= max-7d` = 2019-11-24, which is >= 2 days inside the fully observed range, so it is safe (slightly conservative). Positive-rate shift across guard variants: <= 0.3 pt (margins 0-30 d), +0.8 pt only with no guard.
+
+**Phase 2 full grid** (all 12 configs have >= 1,000 per class; K in {3,7,14} x H in {14,30}; guard 7 d):
+| K | H | cohort | eligible | % inactive | recency ROC-AUC [95% CI] | recency PR-AUC (floor) | inactive who return later |
+|---|---|---|---|---|---|---|---|
+| **7** | **30** | **>=2 days** | **47,139** (21,461 pos : 25,678 neg) | **45.5%** | **0.767 [.763-.770]** | **0.691 (0.455)** | **13.3%** |
+| 7 | 14 | >=2 days | 48,075 | 49.7% | 0.777 | 0.738 (0.50) | 20.6% |
+| 14 | 30 | >=2 days | 52,681 | 57.8% | 0.805 | 0.817 (0.58) | 13.3% |
+| 3 | 30 | >=2 days | 36,873 | 31.4% | 0.681 | 0.459 (0.31) | 12.8% |
+| 7 | 30 | all eligible | 267,645 | 86.4% | 0.877 | 0.966 (0.864) | 4.0% |
+Primary funnel (K=7,H=30): 297,915 users -> -9,593 (<5 events in window) -> -238,305 (single active day) -> -2,878 (insufficient follow-up) = 47,139. Baseline threshold (chosen on a validation half, reported on the test half): recency F1 0.710 (P 0.621, R 0.829); "low recent activity" AUC 0.679. In the all-eligible cohort always-predict-inactive already gives F1 ~0.93 and recency F1 is 0.948 — degenerate, keep secondary.
+*Full vs pilot:* every config's eligible share, % inactive and recency AUC agree within ~2 pt / 0.02 AUC (e.g. primary 45.9% -> 45.5%, AUC 0.750 -> 0.767; projected 45k eligible vs 47.1k actual). Pilot conclusions hold. `phase2_full` reproduced the committed 3k pilot with **0 differences** (12 configs, dedup effect, shared clock keys; bootstrap CIs excluded because n_boot 100 vs 300).
+
+### FINAL configuration — APPROVED and written to `config/default.yaml` (2026-10-26)
+Shared clock: kept as a **documented working assumption** (`timestamps_shared_clock: true`, `shared_clock_status: working_assumption`), used only for the censoring guard; explained in `docs/methodology.md` §3.
+(Original recommendation text follows.)
+Primary: **K=7 d, H=30 d, m=5 events, >=2 distinct active days in the window** (active day = `floor((ts-first)/1 day)`), target = future inactivity in `(anchor, anchor+H]`, user-level 70/15/15 split, ~47 k users. Secondary: all-eligible K=7,H=30 (degenerate; judge by PR-AUC vs prevalence floor, not accuracy). Sensitivity: H=14, K=3/14. Stated limits: results describe engaged-but-fragile learners (conditioned on a second active day); 13.3% of "inactive" users return after the horizon (lower bound); no confirmed dropout labels; recency alone is a strong baseline (AUC 0.767) so ML gains must be shown against it by paired bootstrap. Config needs: `observation_days: 7` (currently 14), add `min_active_days: 2`, `timestamps_shared_clock: true`.
+
+## Phase 3 results (features; 2026-10-26)
+Code: `features/behavior.py` (pure `window_table`), `features/splits.py`, `pipeline/phase3_features.py` (parallel, resumable per shard, progress log; **60 shards in ~20 s with 8 workers**, reads the cache, no ZIP rescan). Tests: `tests/test_behavior.py` (38 tests total pass). Run: `.\tasks.ps1 run -m ednet_risk.pipeline.phase3_features --cache data/full --workers 8` -> `data/features/{features,cohort}.parquet` (git-ignored) + `reports/phase3_features/summary.json` (tracked).
+- **Tables:** `features.parquet` = user_id + 72 window features (no label inputs); `cohort.parquet` = user_id, first_ts, anchor_ts, n_window, active_days_window, n_future, n_after, label, censored, in_primary, in_secondary, split. Rows = secondary cohort (267,645, one per user); primary = `in_primary` (47,139, subset).
+- **Verified against Phase 2:** primary 47,139 (21,461 inactive : 25,678 active, 45.527%); secondary 267,645 (231,314 : 36,331, 86.426%). Sample dry run reproduced the pilot (455 / 2,688).
+- **Splits (user-level, stratified, seed 42, nested):** primary train/val/test = 32,997 / 7,071 / 7,071 with 45.53 / 45.52 / 45.52% inactive; secondary 187,351 / 40,147 / 40,147 with 86.43 / 86.43 / 86.43%. Every user has exactly one split; primary users keep it in the secondary cohort.
+- **Numerical validity:** 0 NaN, 0 inf, 0 constant features, `user_id` unique; ranges and shares checked in tests. Exact rebuild from scratch gives identical features/cohort/summary/hash.
+- **Leakage checks:** unit tests (future rewrite leaves features identical, beyond-horizon events leave label unchanged, per-user time shift, shard independence, row-order independence, agreement with `user_windows`). Data check on the *train split only*: strongest single feature is `recency_days` (AUC 0.767 = the baseline); nothing above 0.77, so no leak signature. Dropped `window_span_days` (corr 1.00 with recency). 21 feature pairs have |corr|>0.95 (e.g. n_enter/n_submit/n_quit, play/pause audio) — harmless for trees, handled by L2 for LR.
+- **Not done by design:** no calendar/hour-of-day features; no correctness features (no contents file).
+
+## Training plan (awaiting your approval; nothing trained)
+Data: `features.parquet` + `cohort.parquet`; primary cohort train/val/test as above. Secondary cohort repeated with its own splits for the comparison.
+1. **Baselines (no fitting except a threshold):** recency rule (`recency_days`), `low_recent_activity`, always-predict-inactive. Threshold = max-F1 on val, frozen.
+2. **Preprocessing (fit on train only):** LR gets `log1p` on count/skewed columns + `StandardScaler`; RF and HistGradientBoosting use raw features (no NaNs exist).
+3. **Models + small bounded validation grids (selection by val ROC-AUC, tie-break PR-AUC; seeds from config):**
+   - Logistic Regression: C in {0.01, 0.1, 1, 10}, L2, lbfgs.
+   - Random Forest: 300 trees, max_depth {8, 16, None} x min_samples_leaf {5, 20, 50} (<=9 fits).
+   - HistGradientBoosting: learning_rate {0.05, 0.1} x max_leaf_nodes {15, 31} x l2 {0, 1}, early stopping on a train-internal fraction (val untouched by stopping).
+4. **Threshold:** max-F1 on validation per model, frozen to JSON *before* test is read.
+5. **Single test evaluation** (the script refuses to rerun without `--force`): ROC-AUC, PR-AUC, F1, precision, recall, accuracy, balanced accuracy, Brier, confusion matrix, for each model and baseline.
+6. **Paired bootstrap on the test set (2,000 resamples, same resampled users for all models):** delta ROC-AUC, PR-AUC and F1 vs the recency baseline with 95% CI, plus model-vs-model; report whether each ML model beats recency **or not**.
+7. **Secondary cohort:** same models, judged by PR-AUC vs prevalence floor and by F1 vs always-positive; plus 3 sensitivity settings (H=14, K=3, K=14: rebuild features by config override, ~20 s each) for the best model.
+8. **Interpretation (val only):** LR coefficients, permutation importance on the validation split; save the best model to `models/` (git-ignored) and `reports/<run>/metrics.json` (the only source for dashboard numbers).
+Cost: CPU sklearn only; estimated 10-20 min total (not measured). GPU not needed.
+
+### Completion estimate (verified items only)
+~65%: Phases 0-3 done and verified on the full archive (data pipeline, cohort/target lock, 72-feature table, splits, 38 tests, methodology). Remaining: models + bootstrap vs baseline (4, ~15%), Streamlit dashboard (5, ~12%), final docs/results/hardening (6, ~8%). Nothing has been trained. Percentages are my weighting of the remaining work, not a measurement.
+
+### Schedule (ahead of plan: Phase 3 finished Mon 26)
+| Day | Goal |
+|---|---|
+| Tue 27 | Approve plan -> `phase4_train` + tests; baselines, three models on val; frozen thresholds |
+| Wed 28 | Single test evaluation, bootstrap vs recency, secondary cohort, sensitivity; `metrics.json`; save model |
+| Thu 29 | Dashboard (5 pages on real `metrics.json`, provenance badges, Predict page) |
+| Fri 30 | Results/limitations docs, README run steps, tests, screenshots |
+| Sat 31 | Rehearsal, buffer, final push |
+
+### Next steps
+1. Your approval of the training plan above (or edits).
+2. Commit is local only; review before remote synchronization.
+3. Efficiency rule kept: large steps run over cached shards in parallel with per-shard progress logs and resumable outputs.
+
 ## Desktop setup (first time)
 1. Install/open GitHub Desktop, clone `the project repository`; Python ≥3.11 installed.
 2. In the repo: `.\tasks.ps1 setup` then `.\tasks.ps1 test` (expect 4 passed).
@@ -80,6 +145,6 @@ Slip rule: if a day slips, cut from the stretch list (temporal holdout, SHAP, ab
 
 ## Open items / blockers
 - Contents file (`correct_answer`) not available -> engagement-only features (acceptable).
-- Timestamp clock unverified: `timestamps_shared_clock: null` in `config/default.yaml` until Phase 1 evidence.
-- Desktop must have the zip copied over (1.09 GB).
-- pip needs network on the desktop for `.\tasks.ps1 setup`.
+- Timestamp clock is a **working assumption** (`timestamps_shared_clock: true`, status `working_assumption`), not an established fact; used only for the censoring guard (docs/methodology.md §3).
+- Archive location is configured via $env:EDNET_ZIP; `.venv` created and tests pass here; derived data in `data/full`, `data/features` (git-ignored).
+- No blockers. Risk is calendar time: 5 days left, models + dashboard + docs remain.
