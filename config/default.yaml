@@ -2,12 +2,18 @@
 #   EDNET_ZIP       path to EdNet-KT4.zip
 #   EDNET_DATA_DIR  where derived data goes (default: ./data, git-ignored)
 target:
-  # K and H are INITIAL HYPOTHESES; locked only after the pilot (docs/methodology.md).
-  observation_days: 14   # K
+  # LOCKED 2026-10-26 from full-archive descriptive analysis (reports/phase2_full/), not from model performance.
+  observation_days: 7    # K
   horizon_days: 30       # H
-  min_events: 5          # m
+  min_events: 5          # m, events with ts <= anchor
+  min_active_days: 2     # distinct active days in the window; active day = floor((ts - first_event) / 1 day)
   session_gap_minutes: 30
-  timestamps_shared_clock: null   # null = unverified; set true/false only from clock-test evidence
+  # Working assumption, NOT an established fact: EdNet documents that timestamps are shifted. Evidence for one shared
+  # calendar (sharp common end 2019-11-27, nothing before 2018-08-27, shared diurnal/weekday cycles) is supportive only.
+  # Everything except the right-censoring guard uses within-user relative time; the guard and sensitivity checks stay.
+  timestamps_shared_clock: true
+  shared_clock_status: working_assumption
+  censor_margin_days: 7  # a user is censored if anchor + H > data_max - margin
 split:
   train: 0.70
   val: 0.15
@@ -18,3 +24,6 @@ pilot:
   seed: 42
   K_grid: [7, 14, 21]
   H_grid: [14, 30, 60]
+features:
+  version: 1
+  chunk_progress_every: 1   # log every N shards

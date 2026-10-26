@@ -1,0 +1,551 @@
+{
+  "counts": {
+    "users": 297915,
+    "events_raw": 131441538,
+    "respond_missing_answer": 0,
+    "duplicate_rows": 461237,
+    "key_duplicate_rows": 461508,
+    "bad_timestamps": 0,
+    "unseen_action_type": 0,
+    "unseen_source": 0,
+    "unseen_platform": 0,
+    "events_valid": 131441538
+  },
+  "null_share_by_column": {
+    "timestamp": 0.0,
+    "action_type": 0.0,
+    "item_id": 0.0,
+    "cursor_time": 0.7163305712384467,
+    "source": 0.0002153961406020675,
+    "user_answer": 0.7851432170551748,
+    "platform": 0.0002153961406020675
+  },
+  "vocab": {
+    "action_type": {
+      "enter": 32943087,
+      "respond": 23384480,
+      "pause_audio": 16879046,
+      "play_audio": 16580464,
+      "submit": 16488061,
+      "quit": 16455026,
+      "erase_choice": 4714534,
+      "play_video": 1928356,
+      "pause_video": 1898080,
+      "undo_erase_choice": 142092,
+      "pay": 26583,
+      "refund": 1126,
+      "enroll_coupon": 603
+    },
+    "source": {
+      "sprint": 93699620,
+      "my_note": 10874843,
+      "adaptive_offer": 8684878,
+      "diagnosis": 7823171,
+      "review_quiz": 4947945,
+      "archive": 2756068,
+      "review": 1427814,
+      "tutor": 1198887
+    },
+    "platform": {
+      "mobile": 93181238,
+      "web": 38231988
+    }
+  },
+  "missing_by_action": {
+    "item_id": {
+      "enroll_coupon": {
+        "rows": 603,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "enter": {
+        "rows": 32943087,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "erase_choice": {
+        "rows": 4714534,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_audio": {
+        "rows": 16879046,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_video": {
+        "rows": 1898080,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pay": {
+        "rows": 26583,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "play_audio": {
+        "rows": 16580464,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "play_video": {
+        "rows": 1928356,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "quit": {
+        "rows": 16455026,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "refund": {
+        "rows": 1126,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "respond": {
+        "rows": 23384480,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "submit": {
+        "rows": 16488061,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "undo_erase_choice": {
+        "rows": 142092,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      }
+    },
+    "cursor_time": {
+      "enroll_coupon": {
+        "rows": 603,
+        "null": 603,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "enter": {
+        "rows": 32943087,
+        "null": 32943087,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "erase_choice": {
+        "rows": 4714534,
+        "null": 4714534,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "pause_audio": {
+        "rows": 16879046,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_video": {
+        "rows": 1898080,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pay": {
+        "rows": 26583,
+        "null": 26583,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "play_audio": {
+        "rows": 16580464,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "play_video": {
+        "rows": 1928356,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "quit": {
+        "rows": 16455026,
+        "null": 16455026,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "refund": {
+        "rows": 1126,
+        "null": 1126,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "respond": {
+        "rows": 23384480,
+        "null": 23384480,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "submit": {
+        "rows": 16488061,
+        "null": 16488061,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "undo_erase_choice": {
+        "rows": 142092,
+        "null": 142092,
+        "share": 1.0,
+        "kind": "structural"
+      }
+    },
+    "source": {
+      "enroll_coupon": {
+        "rows": 603,
+        "null": 603,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "enter": {
+        "rows": 32943087,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "erase_choice": {
+        "rows": 4714534,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_audio": {
+        "rows": 16879046,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_video": {
+        "rows": 1898080,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pay": {
+        "rows": 26583,
+        "null": 26583,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "play_audio": {
+        "rows": 16580464,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "play_video": {
+        "rows": 1928356,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "quit": {
+        "rows": 16455026,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "refund": {
+        "rows": 1126,
+        "null": 1126,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "respond": {
+        "rows": 23384480,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "submit": {
+        "rows": 16488061,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "undo_erase_choice": {
+        "rows": 142092,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      }
+    },
+    "user_answer": {
+      "enroll_coupon": {
+        "rows": 603,
+        "null": 603,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "enter": {
+        "rows": 32943087,
+        "null": 32943087,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "erase_choice": {
+        "rows": 4714534,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_audio": {
+        "rows": 16879046,
+        "null": 16879046,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "pause_video": {
+        "rows": 1898080,
+        "null": 1898080,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "pay": {
+        "rows": 26583,
+        "null": 26583,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "play_audio": {
+        "rows": 16580464,
+        "null": 16580464,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "play_video": {
+        "rows": 1928356,
+        "null": 1928356,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "quit": {
+        "rows": 16455026,
+        "null": 16455026,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "refund": {
+        "rows": 1126,
+        "null": 1126,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "respond": {
+        "rows": 23384480,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "submit": {
+        "rows": 16488061,
+        "null": 16488061,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "undo_erase_choice": {
+        "rows": 142092,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      }
+    },
+    "platform": {
+      "enroll_coupon": {
+        "rows": 603,
+        "null": 603,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "enter": {
+        "rows": 32943087,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "erase_choice": {
+        "rows": 4714534,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_audio": {
+        "rows": 16879046,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pause_video": {
+        "rows": 1898080,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "pay": {
+        "rows": 26583,
+        "null": 26583,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "play_audio": {
+        "rows": 16580464,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "play_video": {
+        "rows": 1928356,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "quit": {
+        "rows": 16455026,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "refund": {
+        "rows": 1126,
+        "null": 1126,
+        "share": 1.0,
+        "kind": "structural"
+      },
+      "respond": {
+        "rows": 23384480,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "submit": {
+        "rows": 16488061,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      },
+      "undo_erase_choice": {
+        "rows": 142092,
+        "null": 0,
+        "share": 0.0,
+        "kind": "never_null"
+      }
+    }
+  },
+  "duplicates_by_action": {
+    "play_audio": 182438,
+    "pause_audio": 160426,
+    "respond": 75778,
+    "erase_choice": 22369,
+    "play_video": 10486,
+    "pause_video": 9740
+  },
+  "events_per_user": {
+    "p5": 9.0,
+    "p25": 22.0,
+    "p50": 31.0,
+    "p75": 95.0,
+    "p95": 1845.0,
+    "p99": 8306.0,
+    "max": 203338.0,
+    "mean": 441.20483359347463
+  },
+  "span_days_per_user": {
+    "p5": 0.0007273009259259259,
+    "p25": 0.001955439814814815,
+    "p50": 0.0032801736111111113,
+    "p75": 0.48522300347222225,
+    "p95": 84.2909315243055,
+    "p99": 245.14636563888817,
+    "max": 456.23592105324076,
+    "mean": 12.877610468650678
+  },
+  "active_days_per_user": {
+    "p5": 1.0,
+    "p25": 1.0,
+    "p50": 1.0,
+    "p75": 2.0,
+    "p95": 12.0,
+    "p99": 40.0,
+    "max": 413.0,
+    "mean": 3.121595085846634
+  },
+  "share_users_single_event": 0.0,
+  "clock_evidence": {
+    "first_ts_min": "2018-08-27",
+    "first_ts_max": "2019-11-27",
+    "last_ts_min": "2018-08-27",
+    "last_ts_max": "2019-12-01",
+    "share_first_before_documented_start": 0.0,
+    "share_last_within_7d_of_max": 0.011842304012889583,
+    "share_last_within_30d_of_max": 0.07443062618532131,
+    "first_ts_by_month": {
+      "2018-08": 405,
+      "2018-09": 8838,
+      "2018-10": 21548,
+      "2018-11": 28548,
+      "2018-12": 20569,
+      "2019-01": 37826,
+      "2019-02": 25611,
+      "2019-03": 21056,
+      "2019-04": 11428,
+      "2019-05": 12238,
+      "2019-06": 16693,
+      "2019-07": 30559,
+      "2019-08": 23661,
+      "2019-09": 15322,
+      "2019-10": 7363,
+      "2019-11": 16250
+    },
+    "last_ts_by_month": {
+      "2018-08": 155,
+      "2018-09": 7025,
+      "2018-10": 19805,
+      "2018-11": 27050,
+      "2018-12": 18389,
+      "2019-01": 34478,
+      "2019-02": 25084,
+      "2019-03": 21010,
+      "2019-04": 11920,
+      "2019-05": 12510,
+      "2019-06": 15758,
+      "2019-07": 29104,
+      "2019-08": 25725,
+      "2019-09": 17601,
+      "2019-10": 9776,
+      "2019-11": 22459,
+      "2019-12": 66
+    },
+    "weekday_cycle_cv": 0.08490750623488524,
+    "active_calendar_days": 462
+  },
+  "meta": {
+    "mode": "full",
+    "users_in_archive": 297915,
+    "users_processed": 297915,
+    "seed": 42,
+    "chunk_size": 5000,
+    "seconds": 442.4
+  }
+}

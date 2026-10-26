@@ -5,8 +5,8 @@ Project state lives in `HANDOFF.md` — read it first, update it at the end of e
 
 ## Non-negotiables
 - EdNet has **no dropout labels**. The target is *future inactivity* (no events in `(anchor, anchor+H]`, `anchor = first_event + K`). Never call it "confirmed dropout".
-- **K=14, H=30, m=5 are hypotheses** until the pilot locks them using *descriptive* criteria only — never model test performance.
-- **Timestamps are shifted** by the dataset authors ("shifted by fixed values"; scope unspecified). Use only within-user relative time. No calendar features, global end-date censoring, or temporal holdout until the clock test supplies evidence (`timestamps_shared_clock` in `config/default.yaml`).
+- **LOCKED (2026-10-26, from full-archive descriptive analysis, not model scores):** K=7 d, H=30 d, m=5 events, >=2 distinct active days; primary cohort 47,139 users. The all-eligible cohort (267,645) stays as a secondary comparison. Do not change without new descriptive evidence.
+- **Timestamps are shifted** by the dataset authors ("shifted by fixed values"; scope unspecified). A shared calendar is a **documented working assumption, not an established fact** (`timestamps_shared_clock: true`, `shared_clock_status: working_assumption`). Features use only within-user relative time; no calendar/hour-of-day features and no temporal holdout. The assumption is used only for the right-censoring guard, which stays with its sensitivity checks.
 - **No leakage:** user-level splits (one row per user); features use `ts <= anchor` only; preprocessing fit on train only; thresholds chosen on validation; test touched once.
 - Always compare ML models against the recency baseline (paired bootstrap).
 - **Never commit** datasets, parquet shards, model binaries, venvs, `.env`, credentials. EdNet is CC BY-NC 4.0 — do not redistribute data.
