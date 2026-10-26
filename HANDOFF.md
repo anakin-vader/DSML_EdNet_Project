@@ -9,7 +9,7 @@ _Last updated: 2026-10-26 (desktop, evening). Deadline: **2026-10-31**. Read `CL
 | 1 Verification + event cache + clock-test inputs | **Done on the FULL archive** (297,915 users, 131.4 M events, 442 s, 8 workers). Cache in `data/full/` (0.88 GB, git-ignored). Results below. |
 | 2 Pilot (cohort/target) | **Done and LOCKED on the FULL archive** (approved 2026-10-26: K=7, H=30, m=5, >=2 active days; config updated). `pipeline/phase2_full.py` reproduces the 3k pilot exactly. |
 | 3 Cohort + features | **Done and verified** (72 features, 47,139 primary users, user-level splits, 38 tests pass). See "Phase 3 results". Models NOT trained. |
-| 4 Baselines + models | **Validation stage DONE** (approved 2026-10-27): 3 models trained on train, hyperparameters + thresholds selected/frozen on val, artifacts saved, checks pass, 51 tests pass. **Test split NOT touched.** Awaiting your approval for the one-time test evaluation. |
+| 4 Baselines + models | **DONE.** Validation stage, payment ablation (4A), freeze (`frozen_final.json`, commit 82f4686) and the **one-time held-out test evaluation are complete** (`reports/phase5_test/`, lock `TEST_EVALUATED.json`). Primary = payment-free HistGradientBoosting. Do NOT rerun the test or change the freeze. 59 tests pass. |
 | 5 Dashboard | not started |
 | 6 Tests/docs hardening | scaffold only |
 
@@ -125,7 +125,33 @@ Code: `pipeline/phase4a_ablation.py`, `phase3_features --exclude-payment` (new o
 ### Recommendation (for your decision)
 **Use the payment-free variant B as the primary final model; keep the original 72-feature models only as a labelled reference.** Reasons: (1) it costs ~0.028 PR-AUC and is still clearly better than recency; (2) every driver is a learning behaviour an instructor can act on, whereas payment is not actionable and plausibly proxies socioeconomic status; (3) it halves the flagged-rate gap between payers and non-payers and removes the under-detection of inactive payers (recall 49% -> 77%); (4) payment is an onboarding status rather than early *disengagement*, so it answers a different question. Within B, HistGradientBoosting is nominally best (val PR-AUC 0.7483 vs RF 0.7481 vs LR 0.7326); RF and HGB are indistinguishable, LR is lower but the simplest to explain. Trade-off if you prefer the original: higher accuracy (+0.028 PR-AUC) at the cost of the points above.
 
-### Proposed one-time test-evaluation procedure (nothing run; needs your approval)
+## Phase 5 FINAL TEST RESULTS (primary cohort test, n=7,071, prevalence 45.5%; executed once; `reports/phase5_test/{metrics.json,comparison.md,TEST_EVALUATED.json}`; summary also in `docs/results.md`)
+Decision (owner-approved): Variant B (payment events removed, 68 features) is primary; primary model = HistGradientBoosting; LR and RF preserved; 72-feature models are labelled references only. Secondary-cohort models and K/H sensitivity deferred (if done later: proper train/val/test protocol; never val-only training). Freeze written and committed (82f4686) before test access; script (4ed7197) validated on a validation dry run; the test run verified the freeze is committed/unmodified, all SHA-256s, split fingerprints and the feature list. No `--force` exists; the lock file blocks reruns.
+
+| Test | PR-AUC | ROC-AUC | P | R | F1 | Acc | Brier | ECE |
+|---|---|---|---|---|---|---|---|---|
+| **HGB (primary)** | **0.750** | **0.808** | 0.629 | 0.888 | 0.736 | 0.710 | 0.177 | 0.011 |
+| RF | 0.747 | 0.806 | 0.645 | 0.852 | 0.734 | 0.719 | 0.178 | 0.018 |
+| LR | 0.728 | 0.801 | 0.633 | 0.870 | 0.733 | 0.711 | 0.180 | 0.013 |
+| recency | 0.681 | 0.767 | 0.614 | 0.851 | 0.713 | 0.689 | - | - |
+| low-activity | 0.570 | 0.678 | 0.573 | 0.913 | 0.704 | 0.651 | - | - |
+| always-inactive / majority | 0.455 / 0.455 | 0.5 / 0.5 | 0.455 / 0 | 1 / 0 | 0.626 / 0 | 0.455 / 0.545 | - | - |
+| REFERENCE 72-feature HGB / RF / LR | 0.769 / 0.766 / 0.758 | 0.825 / 0.822 / 0.819 | | | 0.749 / 0.742 / 0.746 | | 0.169 | 0.015 |
+- HGB confusion (tn/fp/fn/tp) 2,163 / 1,689 / 361 / 2,858; flags 64% at the frozen threshold 0.3512. Thresholds: LR 0.3575, RF 0.3885, HGB 0.3512.
+- Paired bootstrap (2,000) vs recency: HGB dPR-AUC +0.068 [+0.053, +0.083], dROC +0.041 [+0.034, +0.048], dF1 +0.023 [+0.016, +0.029]; RF +0.065/+0.039/+0.021; LR +0.046/+0.034/+0.020 — all CIs exclude 0. HGB vs RF: dPR-AUC -0.003 (RF) [-0.008, +0.002] indistinguishable; LR -0.022 [-0.032, -0.012]. Primary vs 72-feature HGB reference: dPR-AUC -0.019 [-0.026, -0.012], dF1 -0.013 [-0.019, -0.006].
+- Validation vs test (HGB): PR-AUC 0.748 -> 0.750, ROC 0.804 -> 0.808: no optimism gap. Calibration good (ECE 0.011; reliability bins within ~0.02).
+- Honest reading: ML beats recency, but the F1 gain is small (+0.02); the value is ranking. RF ~ HGB; LR lower. Payment-free costs ~0.02 PR-AUC vs reference.
+- Fairness (test; payers 28%, inactive 23.2% vs 54.3%): primary flags 46% of payers vs 71% of non-payers; recall 81% vs 90%; precision 0.41 vs 0.69; over-predicts payers' inactivity (0.33 predicted vs 0.23 observed). 72-feature reference recall for payers only 49%. Removing payment information does NOT prove fairness; no other groups are available to audit.
+- Loadable: `models/final/{logreg,random_forest,hist_gb}_nopay.joblib` + `manifest.json` (git-ignored; hashes match the freeze); fresh-process load + prediction verified; `tests/test_frozen_final.py` checks this.
+
+## Dashboard plan (next; priority until Oct 31)
+Real-data rule: every number is read from `reports/*` JSON; badge each panel "real frozen model / held-out test" or "synthetic demo input"; no hard-coded metrics.
+1. **App skeleton + support (`src/ednet_risk/app_support/`, `app/Home.py`, `app/pages/`)**: loaders for `reports/phase1_full`, `phase2_full`, `phase4_validation`, `phase4a_payment_ablation`, `phase5_test`, `models/final/manifest.json`; clear "artifact missing" messages (models/data are git-ignored).
+2. **Pages (5):** (1) Overview: problem, target definition (future inactivity, not dropout), cohort funnel 297,915 -> 47,139, key limits; (2) Data & cohort: verification numbers, class balance, K/H grid, timestamp assumption; (3) Model results: test table, baselines, bootstrap deltas, confusion matrices, calibration plot, threshold trade-off slider (read from `primary_tradeoff`); (4) Fairness & payment ablation: variant table, payer vs non-payer table, explicit "does not prove fairness" text; (5) **Predict**: upload one student's KT4 CSV (EdNet schema) or load a clearly badged synthetic example -> `compact_events` + `window_table(exclude payment)` -> 68 features -> primary HGB probability + frozen-threshold flag + the three models side by side + eligibility check (>=5 events, >=2 active days, >=7 days of history) with warnings otherwise.
+3. **Tests:** pure-function tests for the feature path from a CSV (equals the batch table for real users in the cache), `streamlit.testing.v1.AppTest` smoke test for each page with synthetic fixtures, a test that no metrics literal appears outside `reports/`.
+4. **Schedule:** Tue 27 (today): support layer + pages 1-4; Wed 28: Predict page + tests; Thu 29: docs (README run steps, methodology/results polish, limitations, screenshots); Fri 30: final QA on a clean clone, rehearsal; Sat 31: buffer / push (review before remote synchronization). Cut order if slipping: threshold slider, screenshots, then page-2 K/H grid chart (never the real-metrics rule or the limitations text).
+
+### (Executed) one-time test-evaluation procedure
 0. **Choose the final configuration** (recommended: B). Freeze it in `reports/phase4_validation/frozen_final.json` and commit *before* the test run: feature list (68), model bundle paths + SHA-256 (`models/ablation_nopay/*B_payment_events_removed.joblib`), val max-F1 thresholds (LR/RF/HGB B = already computed, in `metrics.json`), baseline thresholds (recency on learning events, low-activity), designated primary model (HGB B unless you pick otherwise), and the original 72-feature models as a labelled reference.
 1. **Secondary cohort first (validation only):** train the three models on the *secondary* train split with the same frozen hyperparameters and payment-free features, choose max-F1 thresholds on secondary val, freeze them in the same file. (Not done yet; ~1 min.)
 2. **Single test run** (`phase4_test_eval`): verifies every SHA-256 and the frozen file hash; loads test rows once via `allow_test=True`; writes `reports/phase4_test/metrics.json`; refuses to rerun without `--force`; no tuning of any kind afterwards.
@@ -150,7 +176,7 @@ Data: `features.parquet` + `cohort.parquet`; primary cohort train/val/test as ab
 Cost: CPU sklearn only; estimated 10-20 min total (not measured). GPU not needed.
 
 ### Completion estimate (verified items only)
-~77% (payment ablation done): Phases 0-3, the Phase 4 validation stage and the 4A ablation are done and verified (cache, cohort lock, features, splits, 3 trained + frozen models, 51 tests, methodology). Remaining: one-time test evaluation + bootstrap vs recency + secondary cohort/sensitivity (~6%), Streamlit dashboard (~12%), final docs/results/hardening (~7%). Percentages are my weighting of the remaining work, not a measurement.
+~83% (final test evaluation done and verified; remaining is mostly dashboard ~11% and docs/QA ~6%): Phases 0-4 incl. the frozen test evaluation are done and verified (cache, cohort lock, features, splits, 3 trained + frozen models, 51 tests, methodology). Remaining: one-time test evaluation + bootstrap vs recency + secondary cohort/sensitivity (~6%), Streamlit dashboard (~12%), final docs/results/hardening (~7%). Percentages are my weighting of the remaining work, not a measurement.
 
 ### Schedule (ahead of plan: Phase 3 finished Mon 26)
 | Day | Goal |
