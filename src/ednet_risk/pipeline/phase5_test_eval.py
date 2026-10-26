@@ -26,7 +26,7 @@ from ..modeling.evaluate import calibration, paired_bootstrap, ranking_metrics, 
 from ..modeling.models import MODEL_NAMES
 from ..modeling.predict import load_bundle, predict
 from .phase4_train import sha256
-from .phase5_freeze import id_fingerprint
+from .phase5_freeze import DIRECT, id_fingerprint
 
 FROZEN = PROJECT_ROOT / "reports" / "phase4_validation" / "frozen_final.json"
 EXPECTED_N = {"test": 7071, "val": 7071}
@@ -95,7 +95,9 @@ def main(argv: list[str] | None = None) -> int:
     XR, yR = load_primary((args.split,), args.features, allow_test=is_test)
     assert (X.index == XR.index).all() and (y_s == yR).all() and len(X) == EXPECTED_N[args.split]
     assert id_fingerprint(X.index) == frozen["splits"]["user_id_sha256"][args.split], "split membership differs from the freeze"
-    assert list(X.columns) == names, "feature list differs from the freeze"
+    dropped = [c for c in X.columns if c not in names]            # the payment-free table keeps the 4 payment columns, all zero
+    assert dropped == DIRECT and (X[dropped] == 0).all().all() and set(names) <= set(X.columns), "feature list differs from the freeze"
+    X = X[names]
     y = y_s.to_numpy()
     payer = (XR["n_payment_events"] > 0).to_numpy()
 
@@ -139,8 +141,9 @@ def main(argv: list[str] | None = None) -> int:
     out = {"split": args.split, "n": int(len(y)), "prevalence": float(y.mean()), "frozen_file_sha256": sha256(FROZEN), "frozen_commit": commit,
            "primary_model": frozen["primary_model"], "results": res, "paired_bootstrap": boot, "payer_groups": groups,
            "primary_tradeoff": tradeoff(y, scores["hist_gb"]),
-           "note": "Frozen configuration evaluated once; no value was changed after seeing these results. Variant B reduces "
-                   "dependence on payment information; it does not prove fairness."}
+           "note": ("Frozen configuration evaluated once; no value was changed after seeing these results. " if is_test else
+                    "Validation dry run of the evaluation code path (not a test result). ") +
+                   "Variant B reduces dependence on payment information; it does not prove fairness."}
     (out_dir / "metrics.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     (out_dir / "comparison.md").write_text(to_markdown(out), encoding="utf-8")
     if is_test:
