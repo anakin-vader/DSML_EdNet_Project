@@ -1,0 +1,125 @@
+{
+  "note": "Frozen on the validation split before the test split was touched. The final test evaluation must load these and must not change any value.",
+  "selection_metric": "validation PR-AUC (tie-break ROC-AUC)",
+  "threshold_rule": "max F1 on validation",
+  "sklearn_version": "1.9.1",
+  "seed": 42,
+  "feature_names": [
+    "n_events",
+    "n_active_days",
+    "events_per_active_day",
+    "recency_days",
+    "n_last24h",
+    "n_last72h",
+    "share_last72h",
+    "n_first_half",
+    "n_second_half",
+    "trend_second_vs_first",
+    "n_day0",
+    "max_events_in_a_day",
+    "active_days_first_half",
+    "active_days_last3d",
+    "max_gap_between_active_days",
+    "mean_gap_between_active_days",
+    "n_sessions",
+    "events_per_session",
+    "max_session_events",
+    "mean_session_minutes",
+    "max_session_minutes",
+    "first_session_events",
+    "first_session_minutes",
+    "active_minutes",
+    "max_intersession_gap_hours",
+    "mean_intersession_gap_hours",
+    "n_enter",
+    "share_enter",
+    "n_respond",
+    "share_respond",
+    "n_submit",
+    "share_submit",
+    "n_erase_choice",
+    "share_erase_choice",
+    "n_undo_erase_choice",
+    "share_undo_erase_choice",
+    "n_play_audio",
+    "share_play_audio",
+    "n_pause_audio",
+    "share_pause_audio",
+    "n_play_video",
+    "share_play_video",
+    "n_pause_video",
+    "share_pause_video",
+    "n_pay",
+    "n_refund",
+    "n_enroll_coupon",
+    "n_quit",
+    "share_quit",
+    "n_payment_events",
+    "share_src_diagnosis",
+    "share_src_sprint",
+    "share_src_my_note",
+    "share_src_archive",
+    "share_src_review_quiz",
+    "share_src_tutor",
+    "share_src_adaptive_offer",
+    "share_src_review",
+    "share_platform_web",
+    "uses_both_platforms",
+    "share_item_bundle",
+    "share_item_question",
+    "share_item_lecture",
+    "share_item_explanation",
+    "respond_per_enter",
+    "submit_per_enter",
+    "quit_per_enter",
+    "erase_per_respond",
+    "n_distinct_items",
+    "item_revisit_ratio",
+    "n_distinct_questions",
+    "n_distinct_lectures"
+  ],
+  "features_content_hash": 6896533800540345282,
+  "split": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15,
+    "seed": 42
+  },
+  "models": {
+    "logreg": {
+      "params": {
+        "C": 0.01
+      },
+      "threshold": 0.3402205946132865,
+      "model_sha256": "199ff93fbb211e6fda3a0150d0cb1ff976b9a666cd29a61420f27906b9e43240"
+    },
+    "random_forest": {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 16,
+        "min_samples_leaf": 20
+      },
+      "threshold": 0.4118213794447559,
+      "model_sha256": "0bbcba3d93b71fca18d999647273bb28e4540ed895bc9343be31999a261f50ee"
+    },
+    "hist_gb": {
+      "params": {
+        "max_iter": 500,
+        "n_iter_no_change": 20,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 0.0
+      },
+      "threshold": 0.39479616314482907,
+      "model_sha256": "debbb1f82899a25d920b0d7ca565fa739bb6a0cde0ba6f5b072daab7c860c5ee"
+    }
+  },
+  "baselines": {
+    "recency": {
+      "threshold": 1.7314686689814816
+    },
+    "low_recent_activity": {
+      "threshold": -0.0
+    }
+  }
+}

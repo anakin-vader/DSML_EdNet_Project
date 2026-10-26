@@ -9,7 +9,7 @@ _Last updated: 2026-10-26 (desktop, evening). Deadline: **2026-10-31**. Read `CL
 | 1 Verification + event cache + clock-test inputs | **Done on the FULL archive** (297,915 users, 131.4 M events, 442 s, 8 workers). Cache in `data/full/` (0.88 GB, git-ignored). Results below. |
 | 2 Pilot (cohort/target) | **Done and LOCKED on the FULL archive** (approved 2026-10-26: K=7, H=30, m=5, >=2 active days; config updated). `pipeline/phase2_full.py` reproduces the 3k pilot exactly. |
 | 3 Cohort + features | **Done and verified** (72 features, 47,139 primary users, user-level splits, 38 tests pass). See "Phase 3 results". Models NOT trained. |
-| 4 Baselines + models | not started |
+| 4 Baselines + models | **Validation stage DONE** (approved 2026-10-27): 3 models trained on train, hyperparameters + thresholds selected/frozen on val, artifacts saved, checks pass, 51 tests pass. **Test split NOT touched.** Awaiting your approval for the one-time test evaluation. |
 | 5 Dashboard | not started |
 | 6 Tests/docs hardening | scaffold only |
 
@@ -84,7 +84,27 @@ Code: `features/behavior.py` (pure `window_table`), `features/splits.py`, `pipel
 - **Leakage checks:** unit tests (future rewrite leaves features identical, beyond-horizon events leave label unchanged, per-user time shift, shard independence, row-order independence, agreement with `user_windows`). Data check on the *train split only*: strongest single feature is `recency_days` (AUC 0.767 = the baseline); nothing above 0.77, so no leak signature. Dropped `window_span_days` (corr 1.00 with recency). 21 feature pairs have |corr|>0.95 (e.g. n_enter/n_submit/n_quit, play/pause audio) — harmless for trees, handled by L2 for LR.
 - **Not done by design:** no calendar/hour-of-day features; no correctness features (no contents file).
 
-## Training plan (awaiting your approval; nothing trained)
+## Phase 4 validation results (2026-10-27; primary cohort; train 32,997 / val 7,071; run: `.\tasks.ps1 run -m ednet_risk.pipeline.phase4_train`, ~1 min)
+Code: `modeling/{data,models,evaluate,predict}.py`, `pipeline/phase4_train.py`, `tests/test_modeling.py`. Outputs: `models/primary_v1/{logreg,random_forest,hist_gb}.joblib` (git-ignored; bundle = pipeline + feature order + frozen threshold + provenance), tracked small reports in `reports/phase4_validation/{metrics.json,grid_results.json,comparison.md,frozen.json}`. `load_primary` raises unless `allow_test=True`; this phase never loads test rows. Models are fit on train only (no train+val refit) so frozen thresholds stay valid.
+
+| Validation (positive = future-inactive) | PR-AUC | ROC-AUC | thr | precision | recall | F1 | Brier | ECE |
+|---|---|---|---|---|---|---|---|---|
+| recency baseline | 0.692 | 0.763 | 1.73 d | 0.614 | 0.836 | 0.708 | - | - |
+| low-recent-activity | 0.566 | 0.672 | 0 | 0.570 | 0.896 | 0.697 | - | - |
+| Logistic Regression (C=0.01) | 0.766 | 0.819 | 0.340 | 0.647 | 0.878 | 0.745 | 0.172 | 0.009 |
+| Random Forest (300, depth 16, leaf 20) | 0.772 | 0.822 | 0.412 | 0.683 | 0.823 | 0.746 | 0.171 | 0.018 |
+| **HistGradientBoosting (lr .05, 31 leaves, l2 0)** | **0.776** | **0.825** | 0.395 | 0.676 | 0.837 | 0.748 | 0.169 | 0.015 |
+| always-predict-inactive | 0.455 | 0.500 | - | 0.455 | 1.000 | 0.626 | - | - |
+| majority class (predict active) | 0.455 | 0.500 | - | 0 | 0 | 0 | - | - |
+- **Honest comparison vs recency (paired bootstrap on val, 1000 resamples):** all three models beat it, CIs exclude 0: PR-AUC +0.074 (LR), +0.079 (RF), +0.084 (HGB); ROC-AUC +0.056/+0.059/+0.062; F1 +0.037/+0.038/+0.040. Gains are real but modest (+0.04 F1). The three models are within ~0.01 PR-AUC of each other (model-vs-model differences not tested; do on test). Hyperparameter grids were flat (PR-AUC spread <=0.005 within a model), so tuning barely mattered.
+- **Caveat:** selection and thresholds used this same val split => these numbers are optimistic; the test split gives the unbiased figure.
+- **Threshold trade-off (HGB, val):** frozen max-F1 threshold flags 56% of students (P 0.68, R 0.84). Flagging fewer raises precision and lowers recall: top 10% flagged P 0.87/R 0.19; top 30% P 0.78/R 0.51; top 50% P 0.71/R 0.78; top 70% P 0.61/R 0.93. F1 is flat (0.74-0.75) between 40% and 60% flagged, so the choice is a policy decision (intervention cost vs missed students), not a modelling one. Full tables per model in `metrics.json`.
+- **Calibration:** all three are well calibrated (ECE 0.009-0.018; reliability bins within ~0.03). No recalibration applied.
+- **Drivers (val permutation importance, HGB; LR coefficients agree):** `recency_days` (0.066), `n_payment_events` (0.049), `active_minutes`, `n_active_days`. **Note:** 27.9% of primary users paid within the first week; payers are inactive 22.5% vs 54.4%, and the gap persists within every recency band (e.g. recency<1 d: 7.6% vs 19.9%). Timestamp <= anchor, so legitimate, but it is a commitment signal rather than engagement behaviour — worth stating in the report; an ablation without payment features is available if you want it (not run).
+- **Integrity checks (all pass):** train/val users disjoint; 0 test rows loaded; scaler mean equals train mean and differs from val mean; double label permutation (train and val shuffled) gives val ROC-AUC 0.501/0.505/0.505 (LR/RF/HGB; ~0.5 expected, and the unit test shows the check detects contamination); refit reproducibility max |diff| 0 (LR, HGB) and 2.2e-16 (RF, parallel summation order); each saved model loaded in a fresh Python process predicts identically (max diff <= 2.2e-16) — the dashboard can load `models/primary_v1/*.joblib` via `modeling.predict.load_bundle/predict`. Single-feature scan (train) found nothing above the baseline's AUC. These checks do not prove absence of leakage; the feature-level future-perturbation tests are the main control.
+- Reproducibility lesson: an earlier permutation check (only train labels shuffled) was invalid — validation labels still depend on features, so a noise-trained model scores on either side of 0.5 (LR ranged 0.31-0.70). Replaced by the double permutation above.
+
+## Training plan (approved; validation stage executed above, test stage pending)
 Data: `features.parquet` + `cohort.parquet`; primary cohort train/val/test as above. Secondary cohort repeated with its own splits for the comparison.
 1. **Baselines (no fitting except a threshold):** recency rule (`recency_days`), `low_recent_activity`, always-predict-inactive. Threshold = max-F1 on val, frozen.
 2. **Preprocessing (fit on train only):** LR gets `log1p` on count/skewed columns + `StandardScaler`; RF and HistGradientBoosting use raw features (no NaNs exist).
@@ -100,7 +120,7 @@ Data: `features.parquet` + `cohort.parquet`; primary cohort train/val/test as ab
 Cost: CPU sklearn only; estimated 10-20 min total (not measured). GPU not needed.
 
 ### Completion estimate (verified items only)
-~65%: Phases 0-3 done and verified on the full archive (data pipeline, cohort/target lock, 72-feature table, splits, 38 tests, methodology). Remaining: models + bootstrap vs baseline (4, ~15%), Streamlit dashboard (5, ~12%), final docs/results/hardening (6, ~8%). Nothing has been trained. Percentages are my weighting of the remaining work, not a measurement.
+~75%: Phases 0-3 and the Phase 4 validation stage are done and verified (cache, cohort lock, features, splits, 3 trained + frozen models, 51 tests, methodology). Remaining: one-time test evaluation + bootstrap vs recency + secondary cohort/sensitivity (~6%), Streamlit dashboard (~12%), final docs/results/hardening (~7%). Percentages are my weighting of the remaining work, not a measurement.
 
 ### Schedule (ahead of plan: Phase 3 finished Mon 26)
 | Day | Goal |
