@@ -64,6 +64,22 @@ def test_accumulator_flags_data_problems(synthetic_zip):
     assert c["unseen_action_type"] == 1 and c["unseen_source"] == 1 and c["unseen_platform"] == 1
 
 
+def test_missingness_by_action_and_duplicate_profile(synthetic_zip, tmp_path):
+    from ednet_risk.data.verify import missing_by_action
+
+    acc = Accumulator()
+    with zipfile.ZipFile(synthetic_zip) as zf:
+        for uid, name in archive.list_user_entries(synthetic_zip):
+            df, issue = archive.read_user(zf, name)
+            acc.update(uid, df, issue, compact_events(uid, df) if df is not None else None)
+    m = missing_by_action(acc)
+    assert m["user_answer"]["respond"]["null"] == 1 and m["user_answer"]["respond"]["kind"] == "partial"
+    assert m["user_answer"]["enter"]["kind"] == "structural"       # answers only exist on respond rows
+    assert m["cursor_time"]["enter"]["kind"] == "structural"
+    assert acc.dup_by_action == {"enter": 1}
+    assert acc.c["key_duplicate_rows"] == 1
+
+
 def test_build_cache_report_and_resume(synthetic_zip, tmp_path):
     entries = archive.list_user_entries(synthetic_zip)
     report = build_cache(synthetic_zip, entries, tmp_path / "a", chunk_size=2)

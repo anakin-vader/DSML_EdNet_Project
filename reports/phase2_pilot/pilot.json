@@ -1,0 +1,1485 @@
+{
+  "sample_users": 3000,
+  "min_events": 5,
+  "global_end_ms_sample": 1575050085056,
+  "clock": {
+    "global_max_ts_utc": "2019-11-29 17:54:45.056000+00:00",
+    "hour_of_day_utc_share": [
+      0.0404,
+      0.0436,
+      0.0435,
+      0.0463,
+      0.0517,
+      0.0571,
+      0.0643,
+      0.0664,
+      0.0553,
+      0.0562,
+      0.0504,
+      0.054,
+      0.0574,
+      0.0587,
+      0.0585,
+      0.0475,
+      0.0289,
+      0.0188,
+      0.0131,
+      0.0092,
+      0.0052,
+      0.0106,
+      0.0263,
+      0.0369
+    ],
+    "hour_peak_to_trough": 12.882890602684947,
+    "weekday_cv": 0.11585096620762343,
+    "tail_final7d_vs_prev30d_daily_events": 0.7938736147727143,
+    "users_first_before_documented_start": 0,
+    "first_event_on_documented_start_day": 1,
+    "interpretation": "descriptive; see HANDOFF.md / docs for the reasoning and limits"
+  },
+  "dedup": {
+    "raw_events": 1361768,
+    "deduplicated_events": 1359223,
+    "dropped": 2545,
+    "users_with_duplicates_within_K_plus_H": 86,
+    "users_changing_min_events_eligibility": 0,
+    "users_changing_active_days": 0,
+    "users_changing_label": 0
+  },
+  "configs": [
+    {
+      "K": 3,
+      "H": 14,
+      "cohort": "all_eligible",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 102,
+        "excluded_insufficient_followup": 141,
+        "eligible": 2757,
+        "excluded_total": 243,
+        "excluded_pct": 8.1,
+        "censored_independent_of_cohort": 145
+      },
+      "positives": 2346,
+      "negatives": 411,
+      "pct_future_inactive": 85.09249183895538,
+      "class_balance": "411:2346 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 232970,
+      "projected_full_negatives": 40814,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 5.967604433077579,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 216,
+          "positive_rate": 0.25
+        },
+        {
+          "recency": "1-3d",
+          "users": 2541,
+          "positive_rate": 0.9020070838252656
+        },
+        {
+          "recency": "3-7d",
+          "users": 0,
+          "positive_rate": null
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8509249183895539,
+          "roc_auc": 0.8650558075763893,
+          "roc_auc_ci95": [
+            0.8424436268921098,
+            0.8900618611415111
+          ],
+          "pr_auc": 0.9544703792095555,
+          "pr_auc_ci95": [
+            0.9413809629283146,
+            0.9674847931138647
+          ],
+          "threshold_on_validation": {
+            "threshold": 1.935683275462963,
+            "test_n": 1379,
+            "precision": 0.92616899097621,
+            "recall": 0.9624893435635123,
+            "f1": 0.9439799331103679,
+            "confusion": {
+              "tn": 116,
+              "fp": 90,
+              "fn": 44,
+              "tp": 1129
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8509249183895539,
+          "roc_auc": 0.6874884620091558,
+          "roc_auc_ci95": [
+            0.6636336737747354,
+            0.7108951574369041
+          ],
+          "pr_auc": 0.9016631324299689,
+          "pr_auc_ci95": [
+            0.8899599087924577,
+            0.9143681485856232
+          ],
+          "threshold_on_validation": {
+            "threshold": -16.0,
+            "test_n": 1379,
+            "precision": 0.9001560062402496,
+            "recall": 0.9838022165387894,
+            "f1": 0.9401221995926681,
+            "confusion": {
+              "tn": 78,
+              "fp": 128,
+              "fn": 19,
+              "tp": 1154
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 2898,
+          "pct_future_inactive": 85.5072463768116
+        },
+        "margin_0d": {
+          "eligible": 2801,
+          "pct_future_inactive": 85.18386290610496
+        },
+        "margin_7d": {
+          "eligible": 2757,
+          "pct_future_inactive": 85.09249183895538
+        },
+        "margin_30d": {
+          "eligible": 2671,
+          "pct_future_inactive": 85.21153126169973
+        }
+      }
+    },
+    {
+      "K": 3,
+      "H": 14,
+      "cohort": "two_active_days",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 102,
+        "excluded_single_active_day": 2535,
+        "excluded_insufficient_followup": 11,
+        "eligible": 352,
+        "excluded_total": 2648,
+        "excluded_pct": 88.26666666666667,
+        "censored_independent_of_cohort": 145
+      },
+      "positives": 114,
+      "negatives": 238,
+      "pct_future_inactive": 32.38636363636363,
+      "class_balance": "238:114 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 11321,
+      "projected_full_negatives": 23635,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 18.421052631578945,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 216,
+          "positive_rate": 0.25
+        },
+        {
+          "recency": "1-3d",
+          "users": 136,
+          "positive_rate": 0.4411764705882353
+        },
+        {
+          "recency": "3-7d",
+          "users": 0,
+          "positive_rate": null
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.32386363636363635,
+          "roc_auc": 0.6915081822202565,
+          "roc_auc_ci95": [
+            0.6324077037603951,
+            0.7485359567197336
+          ],
+          "pr_auc": 0.50014762217394,
+          "pr_auc_ci95": [
+            0.41019268527648656,
+            0.609173467686216
+          ],
+          "threshold_on_validation": {
+            "threshold": 0.7208532291666667,
+            "test_n": 176,
+            "precision": 0.43434343434343436,
+            "recall": 0.7543859649122807,
+            "f1": 0.5512820512820513,
+            "confusion": {
+              "tn": 63,
+              "fp": 56,
+              "fn": 14,
+              "tp": 43
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.32386363636363635,
+          "roc_auc": 0.6716239127229839,
+          "roc_auc_ci95": [
+            0.6148677654792719,
+            0.7211183633042733
+          ],
+          "pr_auc": 0.4326793844767787,
+          "pr_auc_ci95": [
+            0.3641736769707511,
+            0.50904593623457
+          ],
+          "threshold_on_validation": {
+            "threshold": -138.0,
+            "test_n": 176,
+            "precision": 0.38345864661654133,
+            "recall": 0.8947368421052632,
+            "f1": 0.5368421052631579,
+            "confusion": {
+              "tn": 37,
+              "fp": 82,
+              "fn": 6,
+              "tp": 51
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 363,
+          "pct_future_inactive": 33.608815426997246
+        },
+        "margin_0d": {
+          "eligible": 355,
+          "pct_future_inactive": 32.67605633802817
+        },
+        "margin_7d": {
+          "eligible": 352,
+          "pct_future_inactive": 32.38636363636363
+        },
+        "margin_30d": {
+          "eligible": 340,
+          "pct_future_inactive": 33.23529411764706
+        }
+      }
+    },
+    {
+      "K": 3,
+      "H": 30,
+      "cohort": "all_eligible",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 102,
+        "excluded_insufficient_followup": 212,
+        "eligible": 2686,
+        "excluded_total": 314,
+        "excluded_pct": 10.466666666666667,
+        "censored_independent_of_cohort": 222
+      },
+      "positives": 2247,
+      "negatives": 439,
+      "pct_future_inactive": 83.6559940431869,
+      "class_balance": "439:2247 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 223138,
+      "projected_full_negatives": 43595,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 4.405874499332444,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 211,
+          "positive_rate": 0.22748815165876776
+        },
+        {
+          "recency": "1-3d",
+          "users": 2475,
+          "positive_rate": 0.8884848484848484
+        },
+        {
+          "recency": "3-7d",
+          "users": 0,
+          "positive_rate": null
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.836559940431869,
+          "roc_auc": 0.8474757028607113,
+          "roc_auc_ci95": [
+            0.8201969098869716,
+            0.869223842701399
+          ],
+          "pr_auc": 0.9417539409490094,
+          "pr_auc_ci95": [
+            0.9274061117082784,
+            0.9560610612512368
+          ],
+          "threshold_on_validation": {
+            "threshold": 1.9266733680555554,
+            "test_n": 1343,
+            "precision": 0.9103972950126796,
+            "recall": 0.9590382902938558,
+            "f1": 0.9340849956634866,
+            "confusion": {
+              "tn": 114,
+              "fp": 106,
+              "fn": 46,
+              "tp": 1077
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.836559940431869,
+          "roc_auc": 0.6765467092037674,
+          "roc_auc_ci95": [
+            0.6533175379522557,
+            0.7017204368160307
+          ],
+          "pr_auc": 0.8881462703790453,
+          "pr_auc_ci95": [
+            0.8748883316141667,
+            0.9017865019617224
+          ],
+          "threshold_on_validation": {
+            "threshold": -4.0,
+            "test_n": 1343,
+            "precision": 0.8886198547215496,
+            "recall": 0.9804096170970614,
+            "f1": 0.9322607959356477,
+            "confusion": {
+              "tn": 82,
+              "fp": 138,
+              "fn": 22,
+              "tp": 1101
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 2898,
+          "pct_future_inactive": 84.09247757073844
+        },
+        "margin_0d": {
+          "eligible": 2715,
+          "pct_future_inactive": 83.57274401473298
+        },
+        "margin_7d": {
+          "eligible": 2686,
+          "pct_future_inactive": 83.6559940431869
+        },
+        "margin_30d": {
+          "eligible": 2642,
+          "pct_future_inactive": 83.9894019682059
+        }
+      }
+    },
+    {
+      "K": 3,
+      "H": 30,
+      "cohort": "two_active_days",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 102,
+        "excluded_single_active_day": 2535,
+        "excluded_insufficient_followup": 21,
+        "eligible": 342,
+        "excluded_total": 2658,
+        "excluded_pct": 88.6,
+        "censored_independent_of_cohort": 222
+      },
+      "positives": 105,
+      "negatives": 237,
+      "pct_future_inactive": 30.70175438596491,
+      "class_balance": "237:105 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 10427,
+      "projected_full_negatives": 23535,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 12.380952380952381,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 211,
+          "positive_rate": 0.22748815165876776
+        },
+        {
+          "recency": "1-3d",
+          "users": 131,
+          "positive_rate": 0.4351145038167939
+        },
+        {
+          "recency": "3-7d",
+          "users": 0,
+          "positive_rate": null
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.30701754385964913,
+          "roc_auc": 0.7013863773357445,
+          "roc_auc_ci95": [
+            0.6479452625856986,
+            0.7636212479293322
+          ],
+          "pr_auc": 0.48942491873587907,
+          "pr_auc_ci95": [
+            0.3952494503411779,
+            0.6102324598212654
+          ],
+          "threshold_on_validation": {
+            "threshold": 0.7392687731481481,
+            "test_n": 171,
+            "precision": 0.4444444444444444,
+            "recall": 0.8301886792452831,
+            "f1": 0.5789473684210527,
+            "confusion": {
+              "tn": 63,
+              "fp": 55,
+              "fn": 9,
+              "tp": 44
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.30701754385964913,
+          "roc_auc": 0.6778782399035563,
+          "roc_auc_ci95": [
+            0.6273609805939353,
+            0.7335332603386193
+          ],
+          "pr_auc": 0.42235078513509694,
+          "pr_auc_ci95": [
+            0.3457894868121842,
+            0.5124897798955326
+          ],
+          "threshold_on_validation": {
+            "threshold": -138.0,
+            "test_n": 171,
+            "precision": 0.3923076923076923,
+            "recall": 0.9622641509433962,
+            "f1": 0.5573770491803278,
+            "confusion": {
+              "tn": 39,
+              "fp": 79,
+              "fn": 2,
+              "tp": 51
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 363,
+          "pct_future_inactive": 31.40495867768595
+        },
+        "margin_0d": {
+          "eligible": 347,
+          "pct_future_inactive": 30.547550432276655
+        },
+        "margin_7d": {
+          "eligible": 342,
+          "pct_future_inactive": 30.701754385964914
+        },
+        "margin_30d": {
+          "eligible": 330,
+          "pct_future_inactive": 31.212121212121215
+        }
+      }
+    },
+    {
+      "K": 7,
+      "H": 14,
+      "cohort": "all_eligible",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 90,
+        "excluded_insufficient_followup": 163,
+        "eligible": 2747,
+        "excluded_total": 253,
+        "excluded_pct": 8.433333333333334,
+        "censored_independent_of_cohort": 167
+      },
+      "positives": 2433,
+      "negatives": 314,
+      "pct_future_inactive": 88.56934838005097,
+      "class_balance": "314:2433 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 241609,
+      "projected_full_negatives": 31182,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 6.576243321002877,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 131,
+          "positive_rate": 0.17557251908396945
+        },
+        {
+          "recency": "1-3d",
+          "users": 140,
+          "positive_rate": 0.5
+        },
+        {
+          "recency": "3-7d",
+          "users": 2476,
+          "positive_rate": 0.9450726978998385
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8856934838005096,
+          "roc_auc": 0.8994046824318487,
+          "roc_auc_ci95": [
+            0.8771937134693409,
+            0.9170121385584994
+          ],
+          "pr_auc": 0.9794038005011472,
+          "pr_auc_ci95": [
+            0.9728640771678152,
+            0.9860485375849064
+          ],
+          "threshold_on_validation": {
+            "threshold": 2.392007638888889,
+            "test_n": 1374,
+            "precision": 0.9403815580286169,
+            "recall": 0.9720624486442071,
+            "f1": 0.955959595959596,
+            "confusion": {
+              "tn": 82,
+              "fp": 75,
+              "fn": 34,
+              "tp": 1183
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8856934838005096,
+          "roc_auc": 0.6677125302043818,
+          "roc_auc_ci95": [
+            0.6396305581924645,
+            0.6943374148804817
+          ],
+          "pr_auc": 0.9211314481549431,
+          "pr_auc_ci95": [
+            0.9125735583151583,
+            0.9306179922366511
+          ],
+          "threshold_on_validation": {
+            "threshold": -0.0,
+            "test_n": 1374,
+            "precision": 0.9226646248085758,
+            "recall": 0.990139687756779,
+            "f1": 0.9552120491478399,
+            "confusion": {
+              "tn": 56,
+              "fp": 101,
+              "fn": 12,
+              "tp": 1205
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 2910,
+          "pct_future_inactive": 89.00343642611683
+        },
+        "margin_0d": {
+          "eligible": 2783,
+          "pct_future_inactive": 88.68127919511318
+        },
+        "margin_7d": {
+          "eligible": 2747,
+          "pct_future_inactive": 88.56934838005095
+        },
+        "margin_30d": {
+          "eligible": 2675,
+          "pct_future_inactive": 88.85981308411215
+        }
+      }
+    },
+    {
+      "K": 7,
+      "H": 14,
+      "cohort": "two_active_days",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 90,
+        "excluded_single_active_day": 2425,
+        "excluded_insufficient_followup": 17,
+        "eligible": 468,
+        "excluded_total": 2532,
+        "excluded_pct": 84.4,
+        "censored_independent_of_cohort": 167
+      },
+      "positives": 231,
+      "negatives": 237,
+      "pct_future_inactive": 49.35897435897436,
+      "class_balance": "237:231 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 22939,
+      "projected_full_negatives": 23535,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 22.07792207792208,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 131,
+          "positive_rate": 0.17557251908396945
+        },
+        {
+          "recency": "1-3d",
+          "users": 140,
+          "positive_rate": 0.5
+        },
+        {
+          "recency": "3-7d",
+          "users": 197,
+          "positive_rate": 0.700507614213198
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.4935897435897436,
+          "roc_auc": 0.7615211792426984,
+          "roc_auc_ci95": [
+            0.7221286097571235,
+            0.8031278029640909
+          ],
+          "pr_auc": 0.7221427172470962,
+          "pr_auc_ci95": [
+            0.6603719534083304,
+            0.7912999874029648
+          ],
+          "threshold_on_validation": {
+            "threshold": 1.1700895023148148,
+            "test_n": 234,
+            "precision": 0.6380368098159509,
+            "recall": 0.9043478260869565,
+            "f1": 0.7482014388489209,
+            "confusion": {
+              "tn": 60,
+              "fp": 59,
+              "fn": 11,
+              "tp": 104
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.4935897435897436,
+          "roc_auc": 0.6845489250552542,
+          "roc_auc_ci95": [
+            0.652324930502353,
+            0.7155144203505404
+          ],
+          "pr_auc": 0.6124756977139424,
+          "pr_auc_ci95": [
+            0.5597871515737867,
+            0.6570320954843615
+          ],
+          "threshold_on_validation": {
+            "threshold": -17.0,
+            "test_n": 234,
+            "precision": 0.5977653631284916,
+            "recall": 0.9304347826086956,
+            "f1": 0.7278911564625851,
+            "confusion": {
+              "tn": 47,
+              "fp": 72,
+              "fn": 8,
+              "tp": 107
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 485,
+          "pct_future_inactive": 50.30927835051546
+        },
+        "margin_0d": {
+          "eligible": 471,
+          "pct_future_inactive": 49.469214437367306
+        },
+        "margin_7d": {
+          "eligible": 468,
+          "pct_future_inactive": 49.358974358974365
+        },
+        "margin_30d": {
+          "eligible": 452,
+          "pct_future_inactive": 50.442477876106196
+        }
+      }
+    },
+    {
+      "K": 7,
+      "H": 30,
+      "cohort": "all_eligible",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 90,
+        "excluded_insufficient_followup": 222,
+        "eligible": 2688,
+        "excluded_total": 312,
+        "excluded_pct": 10.4,
+        "censored_independent_of_cohort": 231
+      },
+      "positives": 2341,
+      "negatives": 347,
+      "pct_future_inactive": 87.09077380952381,
+      "class_balance": "347:2341 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 232473,
+      "projected_full_negatives": 34459,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 4.826997009824861,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 124,
+          "positive_rate": 0.1774193548387097
+        },
+        {
+          "recency": "1-3d",
+          "users": 137,
+          "positive_rate": 0.4233576642335766
+        },
+        {
+          "recency": "3-7d",
+          "users": 2427,
+          "positive_rate": 0.9316028018129378
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8709077380952381,
+          "roc_auc": 0.8747979569803788,
+          "roc_auc_ci95": [
+            0.8512909979525343,
+            0.8994999403036378
+          ],
+          "pr_auc": 0.9666050973370006,
+          "pr_auc_ci95": [
+            0.9564332678683894,
+            0.9762163327756129
+          ],
+          "threshold_on_validation": {
+            "threshold": 1.8439490277777777,
+            "test_n": 1344,
+            "precision": 0.9201277955271565,
+            "recall": 0.9837745516652434,
+            "f1": 0.9508873297565003,
+            "confusion": {
+              "tn": 73,
+              "fp": 100,
+              "fn": 19,
+              "tp": 1152
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8709077380952381,
+          "roc_auc": 0.6426999225681284,
+          "roc_auc_ci95": [
+            0.6198982134620782,
+            0.6686970534001625
+          ],
+          "pr_auc": 0.9043351369949245,
+          "pr_auc_ci95": [
+            0.8929930201469704,
+            0.9157755450526638
+          ],
+          "threshold_on_validation": {
+            "threshold": -0.0,
+            "test_n": 1344,
+            "precision": 0.9035019455252918,
+            "recall": 0.9914602903501281,
+            "f1": 0.9454397394136808,
+            "confusion": {
+              "tn": 49,
+              "fp": 124,
+              "fn": 10,
+              "tp": 1161
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 2910,
+          "pct_future_inactive": 87.38831615120274
+        },
+        "margin_0d": {
+          "eligible": 2708,
+          "pct_future_inactive": 86.92762186115213
+        },
+        "margin_7d": {
+          "eligible": 2688,
+          "pct_future_inactive": 87.09077380952381
+        },
+        "margin_30d": {
+          "eligible": 2624,
+          "pct_future_inactive": 87.15701219512195
+        }
+      }
+    },
+    {
+      "K": 7,
+      "H": 30,
+      "cohort": "two_active_days",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 90,
+        "excluded_single_active_day": 2425,
+        "excluded_insufficient_followup": 30,
+        "eligible": 455,
+        "excluded_total": 2545,
+        "excluded_pct": 84.83333333333333,
+        "censored_independent_of_cohort": 231
+      },
+      "positives": 209,
+      "negatives": 246,
+      "pct_future_inactive": 45.934065934065934,
+      "class_balance": "246:209 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 20755,
+      "projected_full_negatives": 24429,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 14.354066985645932,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 124,
+          "positive_rate": 0.1774193548387097
+        },
+        {
+          "recency": "1-3d",
+          "users": 137,
+          "positive_rate": 0.4233576642335766
+        },
+        {
+          "recency": "3-7d",
+          "users": 194,
+          "positive_rate": 0.6649484536082474
+        },
+        {
+          "recency": ">7d",
+          "users": 0,
+          "positive_rate": null
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.4593406593406593,
+          "roc_auc": 0.7500680748434279,
+          "roc_auc_ci95": [
+            0.7089527150822312,
+            0.7982854118834288
+          ],
+          "pr_auc": 0.6869706771193183,
+          "pr_auc_ci95": [
+            0.6204762789757615,
+            0.7576495268121389
+          ],
+          "threshold_on_validation": {
+            "threshold": 1.0839789814814815,
+            "test_n": 228,
+            "precision": 0.5614035087719298,
+            "recall": 0.9142857142857143,
+            "f1": 0.6956521739130435,
+            "confusion": {
+              "tn": 48,
+              "fp": 75,
+              "fn": 9,
+              "tp": 96
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.4593406593406593,
+          "roc_auc": 0.6613957287898237,
+          "roc_auc_ci95": [
+            0.6214936274336843,
+            0.6990492115167524
+          ],
+          "pr_auc": 0.5609255638600076,
+          "pr_auc_ci95": [
+            0.5076316141905665,
+            0.6143834542032072
+          ],
+          "threshold_on_validation": {
+            "threshold": -18.0,
+            "test_n": 228,
+            "precision": 0.5444444444444444,
+            "recall": 0.9333333333333333,
+            "f1": 0.6877192982456141,
+            "confusion": {
+              "tn": 41,
+              "fp": 82,
+              "fn": 7,
+              "tp": 98
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 485,
+          "pct_future_inactive": 45.97938144329897
+        },
+        "margin_0d": {
+          "eligible": 461,
+          "pct_future_inactive": 45.33622559652928
+        },
+        "margin_7d": {
+          "eligible": 455,
+          "pct_future_inactive": 45.934065934065934
+        },
+        "margin_30d": {
+          "eligible": 439,
+          "pct_future_inactive": 45.558086560364465
+        }
+      }
+    },
+    {
+      "K": 14,
+      "H": 14,
+      "cohort": "all_eligible",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 82,
+        "excluded_insufficient_followup": 191,
+        "eligible": 2727,
+        "excluded_total": 273,
+        "excluded_pct": 9.1,
+        "censored_independent_of_cohort": 197
+      },
+      "positives": 2503,
+      "negatives": 224,
+      "pct_future_inactive": 91.78584525119179,
+      "class_balance": "224:2503 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 248560,
+      "projected_full_negatives": 22244,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 6.871753895325609,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 91,
+          "positive_rate": 0.2087912087912088
+        },
+        {
+          "recency": "1-3d",
+          "users": 79,
+          "positive_rate": 0.4050632911392405
+        },
+        {
+          "recency": "3-7d",
+          "users": 102,
+          "positive_rate": 0.6372549019607843
+        },
+        {
+          "recency": ">7d",
+          "users": 2455,
+          "positive_rate": 0.9723014256619145
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.9178584525119179,
+          "roc_auc": 0.9104306974487757,
+          "roc_auc_ci95": [
+            0.8806059131448926,
+            0.9331471232288885
+          ],
+          "pr_auc": 0.9857088609960336,
+          "pr_auc_ci95": [
+            0.9786294777391416,
+            0.9915126796253381
+          ],
+          "threshold_on_validation": {
+            "threshold": 3.178272349537037,
+            "test_n": 1364,
+            "precision": 0.9600313479623824,
+            "recall": 0.9784345047923323,
+            "f1": 0.9691455696202531,
+            "confusion": {
+              "tn": 61,
+              "fp": 51,
+              "fn": 27,
+              "tp": 1225
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.9178584525119179,
+          "roc_auc": 0.6572211560413219,
+          "roc_auc_ci95": [
+            0.6285969794440901,
+            0.6923359905917854
+          ],
+          "pr_auc": 0.942265949769558,
+          "pr_auc_ci95": [
+            0.9337094732364309,
+            0.9507997943944954
+          ],
+          "threshold_on_validation": {
+            "threshold": -48.0,
+            "test_n": 1364,
+            "precision": 0.9382994732881866,
+            "recall": 0.9960063897763578,
+            "f1": 0.9662921348314607,
+            "confusion": {
+              "tn": 30,
+              "fp": 82,
+              "fn": 5,
+              "tp": 1247
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 2918,
+          "pct_future_inactive": 92.04934886908842
+        },
+        "margin_0d": {
+          "eligible": 2754,
+          "pct_future_inactive": 91.68482207697895
+        },
+        "margin_7d": {
+          "eligible": 2727,
+          "pct_future_inactive": 91.78584525119179
+        },
+        "margin_30d": {
+          "eligible": 2675,
+          "pct_future_inactive": 92.0
+        }
+      }
+    },
+    {
+      "K": 14,
+      "H": 14,
+      "cohort": "two_active_days",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 82,
+        "excluded_single_active_day": 2368,
+        "excluded_insufficient_followup": 25,
+        "eligible": 525,
+        "excluded_total": 2475,
+        "excluded_pct": 82.5,
+        "censored_independent_of_cohort": 197
+      },
+      "positives": 337,
+      "negatives": 188,
+      "pct_future_inactive": 64.19047619047619,
+      "class_balance": "188:337 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 33466,
+      "projected_full_negatives": 18669,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 23.14540059347181,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 91,
+          "positive_rate": 0.2087912087912088
+        },
+        {
+          "recency": "1-3d",
+          "users": 79,
+          "positive_rate": 0.4050632911392405
+        },
+        {
+          "recency": "3-7d",
+          "users": 102,
+          "positive_rate": 0.6372549019607843
+        },
+        {
+          "recency": ">7d",
+          "users": 253,
+          "positive_rate": 0.8735177865612648
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.6419047619047619,
+          "roc_auc": 0.8233632173748343,
+          "roc_auc_ci95": [
+            0.7858524852122653,
+            0.8552050223844595
+          ],
+          "pr_auc": 0.878051193985186,
+          "pr_auc_ci95": [
+            0.8393346799752734,
+            0.9144276776179373
+          ],
+          "threshold_on_validation": {
+            "threshold": 1.7800160416666666,
+            "test_n": 263,
+            "precision": 0.7586206896551724,
+            "recall": 0.9112426035502958,
+            "f1": 0.8279569892473119,
+            "confusion": {
+              "tn": 45,
+              "fp": 49,
+              "fn": 15,
+              "tp": 154
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.6419047619047619,
+          "roc_auc": 0.6659748090157207,
+          "roc_auc_ci95": [
+            0.6321933659053125,
+            0.6967692834436237
+          ],
+          "pr_auc": 0.7307281649950805,
+          "pr_auc_ci95": [
+            0.6801573845116964,
+            0.7730587543531998
+          ],
+          "threshold_on_validation": {
+            "threshold": -0.0,
+            "test_n": 263,
+            "precision": 0.7214611872146118,
+            "recall": 0.9349112426035503,
+            "f1": 0.8144329896907216,
+            "confusion": {
+              "tn": 33,
+              "fp": 61,
+              "fn": 11,
+              "tp": 158
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 550,
+          "pct_future_inactive": 64.54545454545455
+        },
+        "margin_0d": {
+          "eligible": 530,
+          "pct_future_inactive": 63.77358490566037
+        },
+        "margin_7d": {
+          "eligible": 525,
+          "pct_future_inactive": 64.19047619047619
+        },
+        "margin_30d": {
+          "eligible": 505,
+          "pct_future_inactive": 64.55445544554456
+        }
+      }
+    },
+    {
+      "K": 14,
+      "H": 30,
+      "cohort": "all_eligible",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 82,
+        "excluded_insufficient_followup": 236,
+        "eligible": 2682,
+        "excluded_total": 318,
+        "excluded_pct": 10.6,
+        "censored_independent_of_cohort": 244
+      },
+      "positives": 2406,
+      "negatives": 276,
+      "pct_future_inactive": 89.70917225950782,
+      "class_balance": "276:2406 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 238928,
+      "projected_full_negatives": 27408,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 4.57190357439734,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 89,
+          "positive_rate": 0.19101123595505617
+        },
+        {
+          "recency": "1-3d",
+          "users": 75,
+          "positive_rate": 0.32
+        },
+        {
+          "recency": "3-7d",
+          "users": 98,
+          "positive_rate": 0.5714285714285714
+        },
+        {
+          "recency": ">7d",
+          "users": 2420,
+          "positive_rate": 0.9541322314049587
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8970917225950783,
+          "roc_auc": 0.8824210608743841,
+          "roc_auc_ci95": [
+            0.8560444454116528,
+            0.9046014822292525
+          ],
+          "pr_auc": 0.9750469581295507,
+          "pr_auc_ci95": [
+            0.9654388025548372,
+            0.982323217939654
+          ],
+          "threshold_on_validation": {
+            "threshold": 2.008927060185185,
+            "test_n": 1341,
+            "precision": 0.9310884886452623,
+            "recall": 0.9883624272651704,
+            "f1": 0.9588709677419355,
+            "confusion": {
+              "tn": 50,
+              "fp": 88,
+              "fn": 14,
+              "tp": 1189
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.8970917225950783,
+          "roc_auc": 0.6272370101316757,
+          "roc_auc_ci95": [
+            0.601521229423162,
+            0.6525664840109174
+          ],
+          "pr_auc": 0.9212714720797003,
+          "pr_auc_ci95": [
+            0.9108755000150591,
+            0.9316081409349762
+          ],
+          "threshold_on_validation": {
+            "threshold": -0.0,
+            "test_n": 1341,
+            "precision": 0.9226006191950464,
+            "recall": 0.9908561928512053,
+            "f1": 0.9555110220440882,
+            "confusion": {
+              "tn": 38,
+              "fp": 100,
+              "fn": 11,
+              "tp": 1192
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 2918,
+          "pct_future_inactive": 89.92460589444825
+        },
+        "margin_0d": {
+          "eligible": 2695,
+          "pct_future_inactive": 89.6103896103896
+        },
+        "margin_7d": {
+          "eligible": 2682,
+          "pct_future_inactive": 89.70917225950782
+        },
+        "margin_30d": {
+          "eligible": 2607,
+          "pct_future_inactive": 89.79670118910626
+        }
+      }
+    },
+    {
+      "K": 14,
+      "H": 30,
+      "cohort": "two_active_days",
+      "funnel": {
+        "users_with_events": 3000,
+        "excluded_min_events": 82,
+        "excluded_single_active_day": 2368,
+        "excluded_insufficient_followup": 38,
+        "eligible": 512,
+        "excluded_total": 2488,
+        "excluded_pct": 82.93333333333334,
+        "censored_independent_of_cohort": 244
+      },
+      "positives": 300,
+      "negatives": 212,
+      "pct_future_inactive": 58.59375,
+      "class_balance": "212:300 (neg:pos)",
+      "sufficient_in_sample": true,
+      "projected_full_positives": 29792,
+      "projected_full_negatives": 21053,
+      "sufficient_projected_full": true,
+      "reactivation_after_horizon_pct": 15.0,
+      "recency_buckets": [
+        {
+          "recency": "<=1d",
+          "users": 89,
+          "positive_rate": 0.19101123595505617
+        },
+        {
+          "recency": "1-3d",
+          "users": 75,
+          "positive_rate": 0.32
+        },
+        {
+          "recency": "3-7d",
+          "users": 98,
+          "positive_rate": 0.5714285714285714
+        },
+        {
+          "recency": ">7d",
+          "users": 250,
+          "positive_rate": 0.812
+        }
+      ],
+      "baselines": {
+        "recency_days": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.5859375,
+          "roc_auc": 0.8016037735849056,
+          "roc_auc_ci95": [
+            0.7625495311349848,
+            0.842429735613165
+          ],
+          "pr_auc": 0.8324545360620026,
+          "pr_auc_ci95": [
+            0.7886705072536109,
+            0.8743017376823883
+          ],
+          "threshold_on_validation": {
+            "threshold": 2.7339536689814814,
+            "test_n": 256,
+            "precision": 0.7288135593220338,
+            "recall": 0.86,
+            "f1": 0.7889908256880734,
+            "confusion": {
+              "tn": 58,
+              "fp": 48,
+              "fn": 21,
+              "tp": 129
+            }
+          }
+        },
+        "low_recent_activity": {
+          "status": "ok",
+          "prevalence_pr_auc_floor": 0.5859375,
+          "roc_auc": 0.6449764150943397,
+          "roc_auc_ci95": [
+            0.6118128636113517,
+            0.6837640959176754
+          ],
+          "pr_auc": 0.6675335306324343,
+          "pr_auc_ci95": [
+            0.6273961426899518,
+            0.7096116242339338
+          ],
+          "threshold_on_validation": {
+            "threshold": -7.0,
+            "test_n": 256,
+            "precision": 0.6666666666666666,
+            "recall": 0.9466666666666667,
+            "f1": 0.7823691460055097,
+            "confusion": {
+              "tn": 35,
+              "fp": 71,
+              "fn": 8,
+              "tp": 142
+            }
+          }
+        }
+      },
+      "censoring_sensitivity": {
+        "no_guard": {
+          "eligible": 550,
+          "pct_future_inactive": 58.54545454545455
+        },
+        "margin_0d": {
+          "eligible": 516,
+          "pct_future_inactive": 58.333333333333336
+        },
+        "margin_7d": {
+          "eligible": 512,
+          "pct_future_inactive": 58.59375
+        },
+        "margin_30d": {
+          "eligible": 492,
+          "pct_future_inactive": 58.333333333333336
+        }
+      }
+    }
+  ]
+}

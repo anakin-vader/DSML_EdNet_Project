@@ -9,6 +9,8 @@ import pandas as pd
 from .schema import COLUMNS, KT4_DOCUMENTED_START_MS, MS_PER_DAY, VOCABS
 
 _VOCAB_COLS = {"action_type": "action", "source": "source", "platform": "platform"}
+_NULL_COLS = ["item_id", "cursor_time", "source", "user_answer", "platform"]
+_DEDUP_KEY = ["timestamp", "action_type", "item_id", "source", "platform"]
 
 
 class Accumulator:
@@ -19,6 +21,9 @@ class Accumulator:
         self.nulls: Counter = Counter()      # column -> null cells
         self.vocab: dict[str, Counter] = {k: Counter() for k in _VOCAB_COLS}
         self.daily: Counter = Counter()      # day index (ts // 1 day) -> events
+        self.rows_by_action: Counter = Counter()
+        self.nulls_by_action: dict[str, Counter] = {c: Counter() for c in _NULL_COLS}
+        self.dup_by_action: Counter = Counter()
 
     def update(self, user_id: int, df: pd.DataFrame | None, issue: str | None, compact: pd.DataFrame | None) -> dict:
         self.c["users"] += 1
@@ -34,7 +39,18 @@ class Accumulator:
         for col in _VOCAB_COLS:
             self.vocab[col].update(df[col].dropna().value_counts().to_dict())
         self.c["respond_missing_answer"] += int(((df["action_type"] == "respond") & df["user_answer"].isna()).sum())
-        self.c["duplicate_rows"] += int(df.duplicated().sum())
+        dup = df.duplicated()
+        self.c["duplicate_rows"] += int(dup.sum())  # identical in all 7 columns
+        if dup.any():
+            self.dup_by_action.update(df.loc[dup, "action_type"].fillna("<missing>").value_counts().to_dict())
+        # rows the compact cache treats as duplicates (cursor_time/user_answer are not kept in the cache)
+        self.c["key_duplicate_rows"] += int(df.duplicated(subset=_DEDUP_KEY).sum())
+        act = df["action_type"].fillna("<missing>")
+        self.rows_by_action.update(act.value_counts().to_dict())
+        isna = df[_NULL_COLS].isna()
+        for col in _NULL_COLS:
+            counts = isna[col].groupby(act).sum()
+            self.nulls_by_action[col].update(counts[counts > 0].astype(int).to_dict())
         raw_ts = pd.to_numeric(df["timestamp"], errors="coerce")
         bad = int(raw_ts.isna().sum())
         self.c["bad_timestamps"] += bad
@@ -60,11 +76,17 @@ class Accumulator:
         for k in self.vocab:
             self.vocab[k].update(other.vocab[k])
         self.daily.update(other.daily)
+        self.rows_by_action.update(other.rows_by_action)
+        self.dup_by_action.update(other.dup_by_action)
+        for col in _NULL_COLS:
+            self.nulls_by_action[col].update(other.nulls_by_action[col])
         return self
 
     def to_json(self) -> dict:
         return {"c": dict(self.c), "nulls": dict(self.nulls), "vocab": {k: dict(v) for k, v in self.vocab.items()},
-                "daily": {str(k): v for k, v in self.daily.items()}}
+                "daily": {str(k): v for k, v in self.daily.items()},
+                "rows_by_action": dict(self.rows_by_action), "dup_by_action": dict(self.dup_by_action),
+                "nulls_by_action": {k: dict(v) for k, v in self.nulls_by_action.items()}}
 
     @classmethod
     def from_json(cls, d: dict) -> "Accumulator":
@@ -74,6 +96,10 @@ class Accumulator:
         for k, v in d["vocab"].items():
             acc.vocab[k].update(v)
         acc.daily.update({int(k): v for k, v in d["daily"].items()})
+        acc.rows_by_action.update(d.get("rows_by_action", {}))
+        acc.dup_by_action.update(d.get("dup_by_action", {}))
+        for col, v in d.get("nulls_by_action", {}).items():
+            acc.nulls_by_action[col].update(v)
         return acc
 
 
@@ -109,6 +135,23 @@ def clock_evidence(summary: pd.DataFrame, daily: Counter) -> dict:
     return out
 
 
+def missing_by_action(acc: Accumulator) -> dict:
+    """Null share per (column, action_type), classified so structural missingness is not mistaken for corruption.
+
+    structural = always null for that action; never_null = fully populated; partial = mixed (investigate).
+    """
+    out: dict = {}
+    for col in _NULL_COLS:
+        table = {}
+        for action, rows in sorted(acc.rows_by_action.items()):
+            n_null = acc.nulls_by_action[col].get(action, 0)
+            share = n_null / rows
+            kind = "structural" if share == 1 else "never_null" if share == 0 else "partial"
+            table[action] = {"rows": rows, "null": n_null, "share": share, "kind": kind}
+        out[col] = table
+    return out
+
+
 def build_report(acc: Accumulator, summary: pd.DataFrame) -> dict:
     """Aggregate verification report (no per-user rows) suitable for committing."""
     ok = summary[summary["n_events"] > 0]
@@ -123,6 +166,8 @@ def build_report(acc: Accumulator, summary: pd.DataFrame) -> dict:
         "counts": dict(acc.c),
         "null_share_by_column": {k: acc.nulls[k] / n_events for k in COLUMNS},
         "vocab": {k: dict(v.most_common()) for k, v in acc.vocab.items()},
+        "missing_by_action": missing_by_action(acc),
+        "duplicates_by_action": dict(acc.dup_by_action.most_common()),
         "events_per_user": quant(ok["n_events"]) if len(ok) else {},
         "span_days_per_user": quant(span) if len(ok) else {},
         "active_days_per_user": quant(ok["active_days"]) if len(ok) else {},
