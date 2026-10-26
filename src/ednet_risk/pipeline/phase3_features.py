@@ -18,8 +18,8 @@ import numpy as np
 import pandas as pd
 
 from ..config import PROJECT_ROOT, data_dir, load_config
-from ..data.schema import MS_PER_DAY
-from ..features.behavior import feature_columns, window_table
+from ..data.schema import ACTIONS, MS_PER_DAY
+from ..features.behavior import PAYMENT_ACTIONS, feature_columns, window_table
 from ..features.cohort import dedup_events
 from ..features.splits import SPLITS, assign_splits
 
@@ -30,13 +30,13 @@ def _paths(out: Path, i: int) -> tuple[Path, Path, Path]:
 
 
 def process_shard(args: tuple) -> dict:
-    shard, out_dir, i, K, H, m, gap = args
+    shard, out_dir, i, K, H, m, gap, exclude = args
     f_p, l_p, d_p = _paths(Path(out_dir), i)
     if d_p.exists():                                  # written last => shard complete
         return json.loads(d_p.read_text(encoding="utf-8"))
     raw = pd.read_parquet(shard)
     ev, dropped = dedup_events(raw)
-    feats, labels = window_table(ev, K, H, m, gap)
+    feats, labels = window_table(ev, K, H, m, gap, exclude)
     feats.to_parquet(f_p, index=False)
     labels.to_parquet(l_p, index=False)
     info = {"shard": i, "users": int(ev["user_id"].nunique()), "events_raw": len(raw), "events_dedup": len(ev),
@@ -45,11 +45,11 @@ def process_shard(args: tuple) -> dict:
     return info
 
 
-def build_shards(cache: Path, out_dir: Path, cfg: dict, workers: int) -> list[dict]:
+def build_shards(cache: Path, out_dir: Path, cfg: dict, workers: int, exclude: tuple[int, ...] = ()) -> list[dict]:
     t = cfg["target"]
     out_dir.mkdir(parents=True, exist_ok=True)
     shards = sorted(cache.glob("chunk_*.events.parquet"))
-    jobs = [(str(s), str(out_dir), i, t["observation_days"], t["horizon_days"], t["min_events"], t["session_gap_minutes"])
+    jobs = [(str(s), str(out_dir), i, t["observation_days"], t["horizon_days"], t["min_events"], t["session_gap_minutes"], exclude)
             for i, s in enumerate(shards)]
     infos, t0 = [], time.time()
     with ProcessPoolExecutor(max_workers=workers) as ex:
@@ -108,11 +108,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=None, help="default: <data_dir>/features")
     ap.add_argument("--report", type=Path, default=PROJECT_ROOT / "reports" / "phase3_features")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--exclude-payment", action="store_true",
+                    help="ablation: leave pay/refund/enroll_coupon events out of the FEATURES (cohort, labels, splits unchanged); "
+                         "requires --out and --report so the verified tables are not overwritten")
     args = ap.parse_args(argv)
     cfg = load_config()
+    exclude = tuple(ACTIONS.index(a) + 1 for a in PAYMENT_ACTIONS) if args.exclude_payment else ()
+    if exclude and (args.out is None or args.report == PROJECT_ROOT / "reports" / "phase3_features"):
+        ap.error("--exclude-payment needs explicit --out and --report (it must not overwrite the verified tables)")
     out = args.out or data_dir() / "features"
-    infos = build_shards(args.cache, out, cfg, args.workers)
+    infos = build_shards(args.cache, out, cfg, args.workers, exclude)
     summary = assemble(out, infos, cfg)
+    summary["config"]["excluded_actions_from_features"] = list(PAYMENT_ACTIONS) if exclude else []
     args.report.mkdir(parents=True, exist_ok=True)
     (args.report / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "features"}, indent=2))

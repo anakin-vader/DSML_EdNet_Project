@@ -1,0 +1,152 @@
+{
+  "config": {
+    "K": 7,
+    "H": 30,
+    "m": 5,
+    "min_active_days": 2,
+    "censor_margin_days": 7,
+    "split": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15,
+      "seed": 42
+    },
+    "shared_clock": "working_assumption (True)",
+    "excluded_actions_from_features": [
+      "pay",
+      "refund",
+      "enroll_coupon"
+    ]
+  },
+  "users_total": 297915,
+  "events_raw": 131441538,
+  "events_dedup": 130980030,
+  "users_with_min_events": 288322,
+  "data_max_ts_utc": "2019-12-01 21:15:34.502000+00:00",
+  "n_features": 72,
+  "features": [
+    "n_events",
+    "n_active_days",
+    "events_per_active_day",
+    "recency_days",
+    "n_last24h",
+    "n_last72h",
+    "share_last72h",
+    "n_first_half",
+    "n_second_half",
+    "trend_second_vs_first",
+    "n_day0",
+    "max_events_in_a_day",
+    "active_days_first_half",
+    "active_days_last3d",
+    "max_gap_between_active_days",
+    "mean_gap_between_active_days",
+    "n_sessions",
+    "events_per_session",
+    "max_session_events",
+    "mean_session_minutes",
+    "max_session_minutes",
+    "first_session_events",
+    "first_session_minutes",
+    "active_minutes",
+    "max_intersession_gap_hours",
+    "mean_intersession_gap_hours",
+    "n_enter",
+    "share_enter",
+    "n_respond",
+    "share_respond",
+    "n_submit",
+    "share_submit",
+    "n_erase_choice",
+    "share_erase_choice",
+    "n_undo_erase_choice",
+    "share_undo_erase_choice",
+    "n_play_audio",
+    "share_play_audio",
+    "n_pause_audio",
+    "share_pause_audio",
+    "n_play_video",
+    "share_play_video",
+    "n_pause_video",
+    "share_pause_video",
+    "n_pay",
+    "n_refund",
+    "n_enroll_coupon",
+    "n_quit",
+    "share_quit",
+    "n_payment_events",
+    "share_src_diagnosis",
+    "share_src_sprint",
+    "share_src_my_note",
+    "share_src_archive",
+    "share_src_review_quiz",
+    "share_src_tutor",
+    "share_src_adaptive_offer",
+    "share_src_review",
+    "share_platform_web",
+    "uses_both_platforms",
+    "share_item_bundle",
+    "share_item_question",
+    "share_item_lecture",
+    "share_item_explanation",
+    "respond_per_enter",
+    "submit_per_enter",
+    "quit_per_enter",
+    "erase_per_respond",
+    "n_distinct_items",
+    "item_revisit_ratio",
+    "n_distinct_questions",
+    "n_distinct_lectures"
+  ],
+  "numeric_validity": {
+    "nan": 0,
+    "inf": 0,
+    "constant_features": [
+      "n_pay",
+      "n_refund",
+      "n_enroll_coupon",
+      "n_payment_events"
+    ],
+    "negative_in_nonnegative": []
+  },
+  "cohorts": {
+    "primary": {
+      "eligible": 47139,
+      "pct_future_inactive": 45.527,
+      "splits": {
+        "train": {
+          "users": 32997,
+          "pct_future_inactive": 45.528
+        },
+        "val": {
+          "users": 7071,
+          "pct_future_inactive": 45.524
+        },
+        "test": {
+          "users": 7071,
+          "pct_future_inactive": 45.524
+        }
+      }
+    },
+    "secondary_all_eligible": {
+      "eligible": 267645,
+      "pct_future_inactive": 86.426,
+      "splits": {
+        "train": {
+          "users": 187351,
+          "pct_future_inactive": 86.426
+        },
+        "val": {
+          "users": 40147,
+          "pct_future_inactive": 86.425
+        },
+        "test": {
+          "users": 40147,
+          "pct_future_inactive": 86.425
+        }
+      }
+    }
+  },
+  "user_id_unique": true,
+  "features_content_hash": 4886512800172466160
+}

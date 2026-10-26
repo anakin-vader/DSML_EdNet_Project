@@ -62,6 +62,21 @@ item-type mix, respond/submit/quit/erase ratios); content breadth (distinct item
 Not available: answer correctness (the contents file with correct answers is not part of KT4), so features are
 engagement-only.
 
+## 5a. Payment information: ablation, relevance and fairness
+`pay`, `refund` and `enroll_coupon` events are commercial status, not learning behaviour. Four features count them
+(`n_pay`, `n_refund`, `n_enroll_coupon`, `n_payment_events`), and payment events also feed many other features
+(event counts, shares, recency, sessions). Descriptively, 27.8% of validation students pay within the first week; 69% of
+payers do so at their very first event and 84% on day 0, so payment is largely an onboarding-time status. Payers go
+inactive 22.1% of the time against 54.5% for non-payers, and the gap persists within every recency band.
+`reports/phase4a_payment_ablation/` quantifies the dependence (validation only): dropping the four columns costs
+0.008-0.018 PR-AUC; removing payment events from every feature costs 0.023-0.033 PR-AUC, yet every payment-free model still
+beats a payment-free recency baseline with confidence intervals excluding zero.
+Educational relevance: an instructor cannot act on payment status, and a model that leans on it mostly says "non-payers
+are at risk". Fairness: payment is plausibly a proxy for socioeconomic circumstances. With payment features the model
+flags 70% of non-payers but 20% of payers, and detects only 49% of payers who do go inactive (89% for non-payers); without
+payment events the gap narrows (recall 77% vs 88%). Group-wise calibration shows the same pattern. These are
+validation-set descriptions on one platform, not a fairness audit, and no causal claim is made.
+
 ## 6. Data handling
 The archive is streamed from the ZIP (never extracted) into a compact Parquet event cache (0.88 GB, git-ignored); features
 are built from that cache in one parallel pass with resumable shards (~20 s). EdNet is CC BY-NC 4.0 and is not

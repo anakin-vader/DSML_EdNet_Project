@@ -27,12 +27,16 @@ def _count(idx: np.ndarray, n: int, mask: np.ndarray | None = None) -> np.ndarra
     return np.bincount(idx if mask is None else idx[mask], minlength=n)
 
 
-def window_table(ev: pd.DataFrame, K: int, H: int, min_events: int, session_gap_min: float = 30.0) -> tuple[pd.DataFrame, pd.DataFrame]:
+def window_table(ev: pd.DataFrame, K: int, H: int, min_events: int, session_gap_min: float = 30.0,
+                 exclude_actions: tuple[int, ...] = ()) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return (features, labels) for users with >= `min_events` events in the window.
 
     `ev` columns: user_id, ts, action, source, platform, item_prefix, item_num (rows already deduplicated).
     features: user_id + numeric columns (see FEATURE_GROUPS in the pipeline). labels: user_id, first_ts, anchor_ts,
     n_window, active_days_window, n_future, n_after, label (1 = no event in (anchor, anchor+H]).
+
+    `exclude_actions` (ablation only): action codes whose rows are left out of the FEATURES. Cohort, anchor, window and
+    labels are still computed from all events, so the same users, labels and splits come out.
     """
     ev = ev.sort_values(["user_id", "ts"], kind="stable")
     uid, ts = ev["user_id"].to_numpy(), ev["ts"].to_numpy()
@@ -61,18 +65,35 @@ def window_table(ev: pd.DataFrame, K: int, H: int, min_events: int, session_gap_
     # ---- window rows of kept users only (everything below sees ts <= anchor and nothing else) ----
     new_id = np.cumsum(keep) - 1
     rows = in_win & keep[ui]
-    u = new_id[ui[rows]]
     n = int(keep.sum())
+    if exclude_actions:
+        rows &= ~np.isin(ev["action"].to_numpy(), exclude_actions)
+        left = np.bincount(new_id[ui[rows]], minlength=n)
+        if (left == 0).any():
+            # eligible users whose whole window consists of excluded events keep their place (cohort unchanged) with an
+            # empty-window feature row: all counts 0, recency = K (no remaining event in the window)
+            empty = users[keep][left == 0]
+            if len(empty) == n:
+                raise ValueError("every kept user has an empty window after excluding actions")
+            f_rest, _ = window_table(ev[~ev["user_id"].isin(empty)], K, H, min_events, session_gap_min, exclude_actions)
+            f_empty = pd.DataFrame(0.0, index=range(len(empty)), columns=f_rest.columns)
+            f_empty["user_id"] = empty
+            f_empty["recency_days"] = float(K)
+            feats = pd.concat([f_rest, f_empty.astype(f_rest.dtypes.to_dict())], ignore_index=True)
+            return feats.sort_values("user_id", ignore_index=True), labels
+    u = new_id[ui[rows]]
     r = rel[rows]
     act, src, plat = (ev[c].to_numpy()[rows] for c in ("action", "source", "platform"))
     pref, num = ev["item_prefix"].to_numpy()[rows], ev["item_num"].to_numpy()[rows]
     day = r // MS_PER_DAY
-    nw = n_window[keep]
+    nw = np.bincount(u, minlength=n)                  # = n_window[keep] unless actions are excluded
     f: dict[str, np.ndarray] = {}
+    key, cnt = np.unique(u * 64 + day, return_counts=True)   # (user, day) pairs
+    ku, kd = key // 64, key % 64
 
     # volume, intensity
     f["n_events"] = nw
-    f["n_active_days"] = active_days[keep]
+    f["n_active_days"] = np.bincount(ku, minlength=n)
     f["events_per_active_day"] = _div(nw, f["n_active_days"])
     last_rel = np.zeros(n)
     np.maximum.at(last_rel, u, r)
@@ -86,8 +107,6 @@ def window_table(ev: pd.DataFrame, K: int, H: int, min_events: int, session_gap_
     f["n_day0"] = _count(u, n, day == 0)
 
     # per-day structure
-    key, cnt = np.unique(u * 64 + day, return_counts=True)
-    ku, kd = key // 64, key % 64
     first_k = np.r_[0, np.flatnonzero(ku[1:] != ku[:-1]) + 1]
     f["max_events_in_a_day"] = np.maximum.reduceat(cnt, first_k)
     f["active_days_first_half"] = np.bincount(ku[kd <= (K - 1) // 2], minlength=n)

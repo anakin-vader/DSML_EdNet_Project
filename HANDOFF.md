@@ -104,6 +104,36 @@ Code: `modeling/{data,models,evaluate,predict}.py`, `pipeline/phase4_train.py`, 
 - **Integrity checks (all pass):** train/val users disjoint; 0 test rows loaded; scaler mean equals train mean and differs from val mean; double label permutation (train and val shuffled) gives val ROC-AUC 0.501/0.505/0.505 (LR/RF/HGB; ~0.5 expected, and the unit test shows the check detects contamination); refit reproducibility max |diff| 0 (LR, HGB) and 2.2e-16 (RF, parallel summation order); each saved model loaded in a fresh Python process predicts identically (max diff <= 2.2e-16) — the dashboard can load `models/primary_v1/*.joblib` via `modeling.predict.load_bundle/predict`. Single-feature scan (train) found nothing above the baseline's AUC. These checks do not prove absence of leakage; the feature-level future-perturbation tests are the main control.
 - Reproducibility lesson: an earlier permutation check (only train labels shuffled) was invalid — validation labels still depend on features, so a noise-trained model scores on either side of 0.5 (LR ranged 0.31-0.70). Replaced by the double permutation above.
 
+## Phase 4A payment ablation (2026-10-27; validation only; `reports/phase4a_payment_ablation/`)
+Code: `pipeline/phase4a_ablation.py`, `phase3_features --exclude-payment` (new optional `exclude_actions` in `window_table`; default output verified byte-identical to the frozen table), tests (56 pass). Artifacts: `data/features_nopay/` and `models/ablation_nopay/*.joblib` (git-ignored). **Originals untouched:** model SHA-256s still match `frozen.json`; their validation metrics reproduce to 1e-9; cohort, labels and splits of the payment-free table are identical to the originals (asserted). Test split never loaded. Hyperparameters = originals (no new search); variants got their own max-F1 val threshold (NOT frozen).
+- **Payment features:** direct = `n_pay`, `n_refund`, `n_enroll_coupon`, `n_payment_events`. Indirect: payment events also feed `n_events`, shares, `recency_days`, sessions, `n_distinct_items` etc. (13,151 of 47,139 primary users change `n_events` when payment events are removed; 710 change recency). Variant A = drop the 4 columns (68 features); Variant B = payment events removed from all features (68 features).
+- **Eligibility note:** min-events eligibility counts payment events too; one eligible user (not in primary) has a window of payments only (given an empty-window row).
+
+| Val | PR-AUC | ROC-AUC | P | R | F1 | dPR-AUC vs original [95% CI] |
+|---|---|---|---|---|---|---|
+| HGB original (72) | 0.776 | 0.825 | 0.676 | 0.837 | 0.748 | - |
+| HGB A (68) | 0.768 | 0.817 | 0.652 | 0.862 | 0.742 | -0.008 [-0.013, -0.003] |
+| HGB B (68) | 0.748 | 0.804 | 0.633 | 0.867 | 0.732 | -0.028 [-0.035, -0.020] |
+| RF original / A / B | 0.772 / 0.763 / 0.748 | 0.822 / 0.814 / 0.804 | | | 0.746 / 0.740 / 0.733 | A -0.008, B -0.023 |
+| LR original / A / B | 0.766 / 0.748 / 0.733 | 0.819 / 0.807 / 0.799 | | | 0.745 / 0.737 / 0.729 | A -0.018, B -0.033 |
+| recency (original / learning events only) | 0.692 / 0.684 | 0.763 / 0.761 | | | 0.708 / 0.708 | |
+- **Dependence on payment:** removing it costs 0.023-0.033 PR-AUC (about 3-4%) in variant B; every drop is statistically clear (CI excludes 0) but small. **Payment-free models still beat the matching payment-free recency baseline:** HGB B dPR-AUC +0.064 [+0.050, +0.079], dROC +0.043, dF1 +0.024 [+0.017, +0.031] (RF B +0.064, LR B +0.049). The ML advantage over recency shrinks from +0.084 to +0.064 PR-AUC (HGB). Hyperparameters were not re-tuned for the payment-free set (slightly favours originals).
+- **What payment is:** among payers in the window, 69% pay at their very first event and 84% on day 0 (median 0 h after first event) — an onboarding-time status, not behaviour that evolves in the window.
+- **Fairness / who is flagged (val; payers 27.8%, inactive 22.1% vs 54.5% for non-payers):** original HGB flags 20% of payers vs 70% of non-payers; recall for truly inactive students is 49% (payers) vs 89% (non-payers), precision 0.54 vs 0.69. Payment-free HGB: flagged 43% vs 70%, recall 77% vs 88%. Within-group ROC-AUC is similar (0.76-0.80), so the disparity comes from the payment signal and the single global threshold, not from poor ranking inside a group. Payment-free model over-predicts inactivity for payers (mean predicted 0.32 vs observed 0.22) because it cannot see their status; the original is group-calibrated (0.23 vs 0.22).
+- **Drivers without payment (HGB B, val permutation):** `recency_days` 0.111, `active_minutes` 0.010, `n_distinct_items`, `mean_intersession_gap_hours`, `n_active_days` — all learning behaviour.
+
+### Recommendation (for your decision)
+**Use the payment-free variant B as the primary final model; keep the original 72-feature models only as a labelled reference.** Reasons: (1) it costs ~0.028 PR-AUC and is still clearly better than recency; (2) every driver is a learning behaviour an instructor can act on, whereas payment is not actionable and plausibly proxies socioeconomic status; (3) it halves the flagged-rate gap between payers and non-payers and removes the under-detection of inactive payers (recall 49% -> 77%); (4) payment is an onboarding status rather than early *disengagement*, so it answers a different question. Within B, HistGradientBoosting is nominally best (val PR-AUC 0.7483 vs RF 0.7481 vs LR 0.7326); RF and HGB are indistinguishable, LR is lower but the simplest to explain. Trade-off if you prefer the original: higher accuracy (+0.028 PR-AUC) at the cost of the points above.
+
+### Proposed one-time test-evaluation procedure (nothing run; needs your approval)
+0. **Choose the final configuration** (recommended: B). Freeze it in `reports/phase4_validation/frozen_final.json` and commit *before* the test run: feature list (68), model bundle paths + SHA-256 (`models/ablation_nopay/*B_payment_events_removed.joblib`), val max-F1 thresholds (LR/RF/HGB B = already computed, in `metrics.json`), baseline thresholds (recency on learning events, low-activity), designated primary model (HGB B unless you pick otherwise), and the original 72-feature models as a labelled reference.
+1. **Secondary cohort first (validation only):** train the three models on the *secondary* train split with the same frozen hyperparameters and payment-free features, choose max-F1 thresholds on secondary val, freeze them in the same file. (Not done yet; ~1 min.)
+2. **Single test run** (`phase4_test_eval`): verifies every SHA-256 and the frozen file hash; loads test rows once via `allow_test=True`; writes `reports/phase4_test/metrics.json`; refuses to rerun without `--force`; no tuning of any kind afterwards.
+3. **Reported on the primary test split (n=7,071):** PR-AUC (primary), ROC-AUC, precision, recall, F1, accuracy, balanced accuracy, confusion matrices, Brier, ECE and reliability bins, for 3 models + recency, low-activity, always-inactive, majority; paired bootstrap (2,000 resamples, same rows for all) of each model vs recency and HGB vs RF/LR; payer vs non-payer table; the 72-feature reference models shown separately.
+4. **Secondary cohort test split** (n=40,147; 86% inactive): same metrics, judged against prevalence PR-AUC floor and always-inactive F1.
+5. **Cut for time unless you want it:** sensitivity settings (H=14, K=3, K=14) — priority after test is the dashboard, tests and docs.
+6. Whatever the test shows is reported as is.
+
 ## Training plan (approved; validation stage executed above, test stage pending)
 Data: `features.parquet` + `cohort.parquet`; primary cohort train/val/test as above. Secondary cohort repeated with its own splits for the comparison.
 1. **Baselines (no fitting except a threshold):** recency rule (`recency_days`), `low_recent_activity`, always-predict-inactive. Threshold = max-F1 on val, frozen.
@@ -120,7 +150,7 @@ Data: `features.parquet` + `cohort.parquet`; primary cohort train/val/test as ab
 Cost: CPU sklearn only; estimated 10-20 min total (not measured). GPU not needed.
 
 ### Completion estimate (verified items only)
-~75%: Phases 0-3 and the Phase 4 validation stage are done and verified (cache, cohort lock, features, splits, 3 trained + frozen models, 51 tests, methodology). Remaining: one-time test evaluation + bootstrap vs recency + secondary cohort/sensitivity (~6%), Streamlit dashboard (~12%), final docs/results/hardening (~7%). Percentages are my weighting of the remaining work, not a measurement.
+~77% (payment ablation done): Phases 0-3, the Phase 4 validation stage and the 4A ablation are done and verified (cache, cohort lock, features, splits, 3 trained + frozen models, 51 tests, methodology). Remaining: one-time test evaluation + bootstrap vs recency + secondary cohort/sensitivity (~6%), Streamlit dashboard (~12%), final docs/results/hardening (~7%). Percentages are my weighting of the remaining work, not a measurement.
 
 ### Schedule (ahead of plan: Phase 3 finished Mon 26)
 | Day | Goal |

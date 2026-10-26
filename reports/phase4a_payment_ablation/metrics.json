@@ -1,0 +1,824 @@
+{
+  "direct_payment_features": [
+    "n_pay",
+    "n_refund",
+    "n_enroll_coupon",
+    "n_payment_events"
+  ],
+  "indirect": {
+    "n_users_primary_with_payment_in_window": 11164,
+    "note": "payment events also feed n_events, events_per_active_day, n_first/second_half, n_last24h/72h, n_day0, max_events_in_a_day, every share_* denominator, share_src_*/share_platform_web (payment rows have no source/platform), n_distinct_items, item_revisit_ratio, recency_days/last-event, session counts and gaps"
+  },
+  "n_features": {
+    "original": 72,
+    "variants": 68
+  },
+  "hyperparameters": "original selected values reused (no new search)",
+  "results_validation": {
+    "logreg": {
+      "roc_auc": 0.8190142285372708,
+      "pr_auc": 0.7657432769535331,
+      "threshold": 0.3402205946132865,
+      "precision": 0.6467490842490843,
+      "recall": 0.8776017396707052,
+      "f1": 0.7446948728087518,
+      "accuracy": 0.7260642059114694,
+      "balanced_accuracy": 0.7385153038955811,
+      "predicted_positive_rate": 0.6177344081459483,
+      "confusion": {
+        "tn": 2309,
+        "fp": 1543,
+        "fn": 394,
+        "tp": 2825
+      },
+      "brier": 0.1719841009410126,
+      "ece": 0.00940621835057183
+    },
+    "random_forest": {
+      "roc_auc": 0.8220936856934278,
+      "pr_auc": 0.7715594100763045,
+      "threshold": 0.4118213794447559,
+      "precision": 0.6827319587628866,
+      "recall": 0.8229263746505125,
+      "f1": 0.746302296098042,
+      "accuracy": 0.7452976948097865,
+      "balanced_accuracy": 0.7516760637530859,
+      "predicted_positive_rate": 0.548720124451987,
+      "confusion": {
+        "tn": 2621,
+        "fp": 1231,
+        "fn": 570,
+        "tp": 2649
+      },
+      "brier": 0.17087341585143104,
+      "ece": 0.01816714779091627
+    },
+    "hist_gb": {
+      "roc_auc": 0.8250291864536143,
+      "pr_auc": 0.7758008013271099,
+      "threshold": 0.39479616314482907,
+      "precision": 0.6762860727728983,
+      "recall": 0.8372165268716993,
+      "f1": 0.7481954469739034,
+      "accuracy": 0.7434591995474473,
+      "balanced_accuracy": 0.751162780569806,
+      "predicted_positive_rate": 0.5635695092631877,
+      "confusion": {
+        "tn": 2562,
+        "fp": 1290,
+        "fn": 524,
+        "tp": 2695
+      },
+      "brier": 0.1691876097560506,
+      "ece": 0.014504605059234312
+    },
+    "recency": {
+      "roc_auc": 0.7627734889255998,
+      "pr_auc": 0.6917457965814497,
+      "threshold": 1.7314686689814816,
+      "precision": 0.6142955012559945,
+      "recall": 0.835663249456353,
+      "f1": 0.7080810739668334,
+      "accuracy": 0.6863244237024466,
+      "balanced_accuracy": 0.6985948646035659,
+      "predicted_positive_rate": 0.6192900579833122,
+      "confusion": {
+        "tn": 2163,
+        "fp": 1689,
+        "fn": 529,
+        "tp": 2690
+      }
+    },
+    "recency_B": {
+      "roc_auc": 0.7614558645013044,
+      "pr_auc": 0.6837828582589409,
+      "threshold": 1.7314686689814816,
+      "precision": 0.6121431807884006,
+      "recall": 0.8393911152531842,
+      "f1": 0.7079785143456047,
+      "accuracy": 0.6847687738650827,
+      "balanced_accuracy": 0.6974733354043698,
+      "predicted_positive_rate": 0.624239852920379,
+      "confusion": {
+        "tn": 2140,
+        "fp": 1712,
+        "fn": 517,
+        "tp": 2702
+      }
+    },
+    "logreg__A_drop_4_columns": {
+      "roc_auc": 0.8069329400299429,
+      "pr_auc": 0.7482520825120516,
+      "threshold": 0.3355624504979676,
+      "precision": 0.6363431151241535,
+      "recall": 0.8757378067722895,
+      "f1": 0.737089815662178,
+      "accuracy": 0.7155989251873851,
+      "balanced_accuracy": 0.7287567538534345,
+      "predicted_positive_rate": 0.626502616320181,
+      "confusion": {
+        "tn": 2241,
+        "fp": 1611,
+        "fn": 400,
+        "tp": 2819
+      },
+      "brier": 0.17782029831878812,
+      "ece": 0.01071156254483126,
+      "n_features": 68
+    },
+    "random_forest__A_drop_4_columns": {
+      "roc_auc": 0.8143815746136082,
+      "pr_auc": 0.7632638535306845,
+      "threshold": 0.40124482304185816,
+      "precision": 0.6651807825656265,
+      "recall": 0.8344206275240758,
+      "f1": 0.7402507923384318,
+      "accuracy": 0.733418186960826,
+      "balanced_accuracy": 0.7417170635024325,
+      "predicted_positive_rate": 0.5710649130250318,
+      "confusion": {
+        "tn": 2500,
+        "fp": 1352,
+        "fn": 533,
+        "tp": 2686
+      },
+      "brier": 0.17454840253244652,
+      "ece": 0.013502407980173175,
+      "n_features": 68
+    },
+    "hist_gb__A_drop_4_columns": {
+      "roc_auc": 0.8169299657375714,
+      "pr_auc": 0.767982345470769,
+      "threshold": 0.36254681321666765,
+      "precision": 0.6517857142857143,
+      "recall": 0.8617583100341721,
+      "f1": 0.7422073578595317,
+      "accuracy": 0.7274784330363456,
+      "balanced_accuracy": 0.7385115537709801,
+      "predicted_positive_rate": 0.6018950643473342,
+      "confusion": {
+        "tn": 2370,
+        "fp": 1482,
+        "fn": 445,
+        "tp": 2774
+      },
+      "brier": 0.17315469968344793,
+      "ece": 0.010213723702301933,
+      "n_features": 68
+    },
+    "logreg__B_payment_events_removed": {
+      "roc_auc": 0.7988138799450434,
+      "pr_auc": 0.7326265460160623,
+      "threshold": 0.3575282683794875,
+      "precision": 0.6361529548088065,
+      "recall": 0.8527493010251631,
+      "f1": 0.7286965755242899,
+      "accuracy": 0.7109319756752934,
+      "balanced_accuracy": 0.7225844116756137,
+      "predicted_positive_rate": 0.6102390043841041,
+      "confusion": {
+        "tn": 2282,
+        "fp": 1570,
+        "fn": 474,
+        "tp": 2745
+      },
+      "brier": 0.1814456309419523,
+      "ece": 0.016551203953541208,
+      "n_features": 68
+    },
+    "random_forest__B_payment_events_removed": {
+      "roc_auc": 0.8035697637695703,
+      "pr_auc": 0.7481308817267811,
+      "threshold": 0.3884576502437529,
+      "precision": 0.6503614457831325,
+      "recall": 0.8384591488039764,
+      "f1": 0.732528158501832,
+      "accuracy": 0.7212558336868902,
+      "balanced_accuracy": 0.7308858568526632,
+      "predicted_positive_rate": 0.5869042568236459,
+      "confusion": {
+        "tn": 2401,
+        "fp": 1451,
+        "fn": 520,
+        "tp": 2699
+      },
+      "brier": 0.17940838441647294,
+      "ece": 0.012118315439277851,
+      "n_features": 68
+    },
+    "hist_gb__B_payment_events_removed": {
+      "roc_auc": 0.8043865651020017,
+      "pr_auc": 0.7482875936250393,
+      "threshold": 0.3512439311889543,
+      "precision": 0.6331065759637188,
+      "recall": 0.8673501087294191,
+      "f1": 0.731943898282868,
+      "accuracy": 0.7107905529628058,
+      "balanced_accuracy": 0.7236542859327262,
+      "predicted_positive_rate": 0.6236741620704285,
+      "confusion": {
+        "tn": 2234,
+        "fp": 1618,
+        "fn": 427,
+        "tp": 2792
+      },
+      "brier": 0.1791265303109445,
+      "ece": 0.010348953889652885,
+      "n_features": 68
+    }
+  },
+  "paired_bootstrap_variant_vs_original": {
+    "logreg": {
+      "logreg__A_drop_4_columns": {
+        "roc_auc": {
+          "mean_delta": -0.012133116826295535,
+          "ci95": [
+            -0.015375468142328272,
+            -0.009112616827716254
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": -0.017515639132440558,
+          "ci95": [
+            -0.02374774040759639,
+            -0.011700456692109652
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": -0.00767118976846527,
+          "ci95": [
+            -0.012102603975582441,
+            -0.0026902331051805116
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "logreg__B_payment_events_removed": {
+        "roc_auc": {
+          "mean_delta": -0.020236632480033327,
+          "ci95": [
+            -0.024363268174420492,
+            -0.016176727722335273
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": -0.03292379614428613,
+          "ci95": [
+            -0.04210177492557854,
+            -0.024158403119072837
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": -0.016120125659175075,
+          "ci95": [
+            -0.02211396303069047,
+            -0.009914278219998122
+          ],
+          "ci_excludes_zero": true
+        }
+      }
+    },
+    "random_forest": {
+      "random_forest__A_drop_4_columns": {
+        "roc_auc": {
+          "mean_delta": -0.007671846190657695,
+          "ci95": [
+            -0.009629121320936292,
+            -0.005748125851336697
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": -0.008225106041759968,
+          "ci95": [
+            -0.011277617820118718,
+            -0.005422460474310349
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": -0.006142014835990503,
+          "ci95": [
+            -0.01064913413803847,
+            -0.0016925590779748789
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "random_forest__B_payment_events_removed": {
+        "roc_auc": {
+          "mean_delta": -0.01849310641369415,
+          "ci95": [
+            -0.022074532156465886,
+            -0.014669055629658477
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": -0.023262068009530658,
+          "ci95": [
+            -0.02963055707784536,
+            -0.017508200634385365
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": -0.013910989995477692,
+          "ci95": [
+            -0.01973157716334427,
+            -0.007793366083874844
+          ],
+          "ci_excludes_zero": true
+        }
+      }
+    },
+    "hist_gb": {
+      "hist_gb__A_drop_4_columns": {
+        "roc_auc": {
+          "mean_delta": -0.00810069054238226,
+          "ci95": [
+            -0.010890250948081753,
+            -0.005408924756986264
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": -0.007891465578468234,
+          "ci95": [
+            -0.012960937271624284,
+            -0.002908811567824471
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": -0.005918819379030655,
+          "ci95": [
+            -0.011111668889209813,
+            -0.0005760900579905222
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "hist_gb__B_payment_events_removed": {
+        "roc_auc": {
+          "mean_delta": -0.02062539909741944,
+          "ci95": [
+            -0.02501738512955898,
+            -0.01618555730716644
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": -0.027464015671667938,
+          "ci95": [
+            -0.03514528975573331,
+            -0.019853576841110575
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": -0.016135440495819713,
+          "ci95": [
+            -0.02225711154731628,
+            -0.010205412142236268
+          ],
+          "ci_excludes_zero": true
+        }
+      }
+    }
+  },
+  "paired_bootstrap_vs_recency": {
+    "recency": {
+      "logreg": {
+        "roc_auc": {
+          "mean_delta": 0.056236257291153946,
+          "ci95": [
+            0.048688606949513116,
+            0.06345317242721192
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.07379021050741619,
+          "ci95": [
+            0.061015402727719964,
+            0.08680525008890334
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.03661015478398651,
+          "ci95": [
+            0.02922754187993811,
+            0.043862392482084546
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "random_forest": {
+        "roc_auc": {
+          "mean_delta": 0.05928043047420158,
+          "ci95": [
+            0.05180632191548659,
+            0.06655267588724496
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.07949477376105107,
+          "ci95": [
+            0.06498345027480851,
+            0.09344461455555189
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.03822944670708276,
+          "ci95": [
+            0.03035174496582319,
+            0.046957809285623826
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "hist_gb": {
+        "roc_auc": {
+          "mean_delta": 0.06224112040257019,
+          "ci95": [
+            0.054368167042617384,
+            0.06963423907432034
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.0838448162995421,
+          "ci95": [
+            0.06991240075627353,
+            0.09768050793188356
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.039980644523906976,
+          "ci95": [
+            0.0321182676838189,
+            0.0481868526727424
+          ],
+          "ci_excludes_zero": true
+        }
+      }
+    },
+    "recency_B": {
+      "logreg__A_drop_4_columns": {
+        "roc_auc": {
+          "mean_delta": 0.04534389919023223,
+          "ci95": [
+            0.03826146294555893,
+            0.05216037256716455
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.06401374282678443,
+          "ci95": [
+            0.050015145817407895,
+            0.07670679105636491
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.029024221361569263,
+          "ci95": [
+            0.022263481257837545,
+            0.03671362133322189
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "random_forest__A_drop_4_columns": {
+        "roc_auc": {
+          "mean_delta": 0.052849343008917714,
+          "ci95": [
+            0.04552709109246993,
+            0.05967156614221781
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.07900883917109994,
+          "ci95": [
+            0.06496021809536208,
+            0.0930574843486001
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.03217268821714029,
+          "ci95": [
+            0.02507848852920563,
+            0.040124965014743275
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "hist_gb__A_drop_4_columns": {
+        "roc_auc": {
+          "mean_delta": 0.05538118858556176,
+          "ci95": [
+            0.04749000359009714,
+            0.06223532979798371
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.08369252217288266,
+          "ci95": [
+            0.06874126071916131,
+            0.0980430707743805
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.03414708149092435,
+          "ci95": [
+            0.026753631858508563,
+            0.041803161628228475
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "logreg__B_payment_events_removed": {
+        "roc_auc": {
+          "mean_delta": 0.03724038353649444,
+          "ci95": [
+            0.030239767151607595,
+            0.04349048600706081
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.04860558581493886,
+          "ci95": [
+            0.036448999893148315,
+            0.0611378451712552
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.02057528547085946,
+          "ci95": [
+            0.013169089872486616,
+            0.028191281955436805
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "random_forest__B_payment_events_removed": {
+        "roc_auc": {
+          "mean_delta": 0.04202808278588126,
+          "ci95": [
+            0.03519479943182206,
+            0.04857952328088867
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.06397187720332924,
+          "ci95": [
+            0.04983347386136862,
+            0.07829197380379355
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.0244037130576531,
+          "ci95": [
+            0.017173116692760303,
+            0.032611743541581376
+          ],
+          "ci_excludes_zero": true
+        }
+      },
+      "hist_gb__B_payment_events_removed": {
+        "roc_auc": {
+          "mean_delta": 0.04285648003052458,
+          "ci95": [
+            0.035806208560146,
+            0.04957190275938702
+          ],
+          "ci_excludes_zero": true
+        },
+        "pr_auc": {
+          "mean_delta": 0.06411997207968298,
+          "ci95": [
+            0.049598083734209826,
+            0.07879859558173005
+          ],
+          "ci_excludes_zero": true
+        },
+        "f1": {
+          "mean_delta": 0.023930460374135293,
+          "ci95": [
+            0.01678845471860998,
+            0.031025333922355194
+          ],
+          "ci_excludes_zero": true
+        }
+      }
+    }
+  },
+  "payer_groups_validation": {
+    "inactive_rate_payers": 0.2214867617107943,
+    "inactive_rate_non_payers": 0.5451341296260035,
+    "share_payers": 0.2777542073256965,
+    "hist_gb": {
+      "payers": {
+        "n": 1964,
+        "inactive_rate": 0.2214867617107943,
+        "roc_auc_within_group": 0.801241890500139,
+        "flagged_rate": 0.20162932790224034,
+        "precision": 0.5429292929292929,
+        "recall": 0.4942528735632184,
+        "mean_predicted": 0.2314181068732559
+      },
+      "non_payers": {
+        "n": 5107,
+        "inactive_rate": 0.5451341296260035,
+        "roc_auc_within_group": 0.7910637812281978,
+        "flagged_rate": 0.7027609163892696,
+        "precision": 0.6910002786291446,
+        "recall": 0.8908045977011494,
+        "mean_predicted": 0.5378530015192243
+      },
+      "flagged_rate_gap_nonpayer_minus_payer": 0.5011315884870293
+    },
+    "hist_gb__B_payment_events_removed": {
+      "payers": {
+        "n": 1964,
+        "inactive_rate": 0.2214867617107943,
+        "roc_auc_within_group": 0.7643377461040572,
+        "flagged_rate": 0.43279022403258655,
+        "precision": 0.39294117647058824,
+        "recall": 0.767816091954023,
+        "mean_predicted": 0.3225468337299867
+      },
+      "non_payers": {
+        "n": 5107,
+        "inactive_rate": 0.5451341296260035,
+        "roc_auc_within_group": 0.7881259710491288,
+        "flagged_rate": 0.6970824358723321,
+        "precision": 0.6904494382022472,
+        "recall": 0.8829022988505747,
+        "mean_predicted": 0.5036356701188092
+      },
+      "flagged_rate_gap_nonpayer_minus_payer": 0.26429221183974555
+    },
+    "logreg": {
+      "payers": {
+        "n": 1964,
+        "inactive_rate": 0.2214867617107943,
+        "roc_auc_within_group": 0.7930538327958323,
+        "flagged_rate": 0.27953156822810593,
+        "precision": 0.4772313296903461,
+        "recall": 0.6022988505747127,
+        "mean_predicted": 0.22998712524487272
+      },
+      "non_payers": {
+        "n": 5107,
+        "inactive_rate": 0.5451341296260035,
+        "roc_auc_within_group": 0.7832878115397746,
+        "flagged_rate": 0.7477971411787743,
+        "precision": 0.6711180937418172,
+        "recall": 0.920617816091954,
+        "mean_predicted": 0.5386648857700433
+      },
+      "flagged_rate_gap_nonpayer_minus_payer": 0.46826557295066834
+    },
+    "logreg__B_payment_events_removed": {
+      "payers": {
+        "n": 1964,
+        "inactive_rate": 0.2214867617107943,
+        "roc_auc_within_group": 0.7638558745480105,
+        "flagged_rate": 0.40274949083503053,
+        "precision": 0.393173198482933,
+        "recall": 0.7149425287356321,
+        "mean_predicted": 0.32483791824561564
+      },
+      "non_payers": {
+        "n": 5107,
+        "inactive_rate": 0.5451341296260035,
+        "roc_auc_within_group": 0.7809777042171984,
+        "flagged_rate": 0.6900332876444096,
+        "precision": 0.6906923950056754,
+        "recall": 0.8742816091954023,
+        "mean_predicted": 0.5009273208692834
+      },
+      "flagged_rate_gap_nonpayer_minus_payer": 0.2872837968093791
+    },
+    "recency": {
+      "payers": {
+        "n": 1964,
+        "inactive_rate": 0.2214867617107943,
+        "roc_auc_within_group": 0.7458093713117282,
+        "flagged_rate": 0.4730142566191446,
+        "precision": 0.3595263724434876,
+        "recall": 0.767816091954023
+      },
+      "non_payers": {
+        "n": 5107,
+        "inactive_rate": 0.5451341296260035,
+        "roc_auc_within_group": 0.7528137230889507,
+        "flagged_rate": 0.6755433718425691,
+        "precision": 0.6828985507246377,
+        "recall": 0.8462643678160919
+      },
+      "flagged_rate_gap_nonpayer_minus_payer": 0.20252911522342448
+    },
+    "recency_B": {
+      "payers": {
+        "n": 1964,
+        "inactive_rate": 0.2214867617107943,
+        "roc_auc_within_group": 0.7636243356412049,
+        "flagged_rate": 0.4908350305498982,
+        "precision": 0.35892116182572614,
+        "recall": 0.7954022988505747
+      },
+      "non_payers": {
+        "n": 5107,
+        "inactive_rate": 0.5451341296260035,
+        "roc_auc_within_group": 0.7528137230889507,
+        "flagged_rate": 0.6755433718425691,
+        "precision": 0.6828985507246377,
+        "recall": 0.8462643678160919
+      },
+      "flagged_rate_gap_nonpayer_minus_payer": 0.18470834129267089
+    }
+  },
+  "payment_timing_train_val": {
+    "users_considered": 40068,
+    "users_with_any_payment_event_in_window": 11164,
+    "users_with_pay_in_window": 10910,
+    "first_pay_hours_after_first_event_quantiles": {
+      "0.1": 0.0,
+      "0.25": 0.0,
+      "0.5": 0.0,
+      "0.75": 10.362584722222222,
+      "0.9": 62.77577400000003
+    },
+    "share_first_pay_within_1h_of_first_event": 0.6932172318973419,
+    "share_first_pay_on_day0": 0.8379468377635197,
+    "share_first_pay_at_the_first_event": 0.6870760769935839,
+    "payment_events_in_window": 11596
+  },
+  "top_permutation_importance_hist_gb_B": [
+    {
+      "feature": "recency_days",
+      "mean": 0.11116617677409497
+    },
+    {
+      "feature": "active_minutes",
+      "mean": 0.009930558902364642
+    },
+    {
+      "feature": "n_distinct_items",
+      "mean": 0.006161217601828121
+    },
+    {
+      "feature": "mean_intersession_gap_hours",
+      "mean": 0.005942334760286975
+    },
+    {
+      "feature": "n_active_days",
+      "mean": 0.005023914426239655
+    },
+    {
+      "feature": "submit_per_enter",
+      "mean": 0.0029251329374580712
+    },
+    {
+      "feature": "active_days_last3d",
+      "mean": 0.00283754460853299
+    },
+    {
+      "feature": "n_second_half",
+      "mean": 0.002348870095701061
+    },
+    {
+      "feature": "events_per_active_day",
+      "mean": 0.0018716040186542715
+    },
+    {
+      "feature": "n_last24h",
+      "mean": 0.001824477394070434
+    }
+  ],
+  "originals_unchanged": {
+    "model_sha256_match_frozen": true,
+    "validation_metrics_reproduced": true
+  },
+  "caveat": "Validation-only comparison; variant thresholds are their own max-F1 on validation and are NOT frozen. Test split untouched."
+}

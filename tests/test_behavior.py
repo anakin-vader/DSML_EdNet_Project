@@ -110,6 +110,56 @@ def test_numeric_validity_and_ranges():
     assert (x["recency_days"].between(0, 7)).all()
 
 
+PAY = (10, 11, 12)   # pay, refund, enroll_coupon codes
+
+
+def _with_payments():
+    ev = make_events(random_spec(60, seed=9))
+    ev.loc[ev.action.isin(PAY), "action"] = 2              # start with no payment rows ...
+    first = ev.groupby("user_id")["ts"].transform("min")
+    later = (ev.ts != first) & (ev.user_id % 3 == 0) & (ev.groupby("user_id").cumcount() % 4 == 1)
+    ev.loc[later, "action"] = 10                           # ... then make some non-first events payments
+    return ev
+
+
+def test_excluding_actions_equals_removing_those_rows_and_keeps_cohort_and_labels():
+    ev = _with_payments()
+    assert (ev.action == 10).sum() > 20
+    f_ex, l_ex = window_table(ev, 7, 30, 5, exclude_actions=PAY)
+    f_all, l_all = window_table(ev, 7, 30, 5)
+    assert_frame_equal(l_ex, l_all)                         # same users, anchors, windows and labels
+    assert (f_ex["user_id"].to_numpy() == f_all["user_id"].to_numpy()).all()
+    assert (f_ex[["n_pay", "n_refund", "n_enroll_coupon", "n_payment_events"]] == 0).all().all()
+    assert (f_all["n_pay"] > 0).any() and (f_ex["n_events"] <= f_all["n_events"]).all()
+    assert (f_ex["n_events"] < f_all["n_events"]).any()
+    # users with a payment inside their window: manual recomputation without those rows must match
+    nopay = ev[~ev.action.isin(PAY)]
+    f_ref, _ = window_table(nopay, 7, 30, 1)                # first event is never a payment here, so the window is unchanged
+    f_ref = f_ref.set_index("user_id").loc[f_ex["user_id"]].reset_index()
+    assert_frame_equal(f_ex, f_ref.astype(f_ex.dtypes.to_dict()), check_exact=False)
+
+
+def test_excluding_nothing_is_the_default():
+    ev = _with_payments()
+    assert_frame_equal(window_table(ev, 7, 30, 5)[0], window_table(ev, 7, 30, 5, exclude_actions=())[0])
+
+
+def test_user_with_only_excluded_window_events_gets_an_empty_window_row():
+    ev = make_events({1: [0, 0.1, 0.2, 0.3, 0.4, 0.5], **{u: [0, 0.2, 0.4, 0.6, 1.0, 9.0] for u in (2, 3)}})
+    ev.loc[ev.user_id == 1, "action"] = 10
+    ev.loc[ev.user_id == 2, "action"] = 2
+    ev.loc[ev.user_id == 3, "action"] = 2
+    f, l = window_table(ev, 7, 30, 5, exclude_actions=PAY)
+    assert list(l["user_id"]) == [1, 2, 3] and list(f["user_id"]) == [1, 2, 3]       # cohort unchanged, order kept
+    r = f.set_index("user_id")
+    assert r.loc[1, "n_events"] == 0 and r.loc[1, "recency_days"] == 7 and r.loc[1, "n_sessions"] == 0
+    assert r.loc[2, "n_events"] == 5 and r.loc[2, "n_sessions"] >= 1
+    only = make_events({1: [0, 0.1, 0.2, 0.3, 0.4, 0.5]})
+    only["action"] = 10
+    with pytest.raises(ValueError):
+        window_table(only, 7, 30, 5, exclude_actions=PAY)
+
+
 def test_no_users_returns_empty_frames():
     f, l = window_table(make_events({1: [0, 1, 2]}), 7, 30, 5)
     assert len(f) == 0 and len(l) == 0
