@@ -1,0 +1,139 @@
+{
+  "counts": {
+    "users": 3000,
+    "events_raw": 1361768,
+    "respond_missing_answer": 0,
+    "duplicate_rows": 2540,
+    "bad_timestamps": 0,
+    "unseen_action_type": 0,
+    "unseen_source": 0,
+    "unseen_platform": 0,
+    "events_valid": 1361768
+  },
+  "null_share_by_column": {
+    "timestamp": 0.0,
+    "action_type": 0.0,
+    "item_id": 0.0,
+    "cursor_time": 0.6933743486408845,
+    "source": 0.00021075542970608796,
+    "user_answer": 0.7956068875168164,
+    "platform": 0.00021075542970608796
+  },
+  "vocab": {
+    "action_type": {
+      "enter": 332796,
+      "respond": 233485,
+      "pause_audio": 192430,
+      "play_audio": 189443,
+      "submit": 166781,
+      "quit": 166015,
+      "erase_choice": 43384,
+      "play_video": 17980,
+      "pause_video": 17700,
+      "undo_erase_choice": 1467,
+      "pay": 267,
+      "refund": 15,
+      "enroll_coupon": 5
+    },
+    "source": {
+      "sprint": 976144,
+      "my_note": 121715,
+      "adaptive_offer": 91970,
+      "diagnosis": 78508,
+      "review_quiz": 52953,
+      "archive": 23582,
+      "tutor": 10489,
+      "review": 6120
+    },
+    "platform": {
+      "mobile": 968218,
+      "web": 393263
+    }
+  },
+  "events_per_user": {
+    "p5": 9.0,
+    "p25": 22.0,
+    "p50": 31.0,
+    "p75": 96.25,
+    "p95": 1990.0,
+    "p99": 7898.689999999866,
+    "max": 46075.0,
+    "mean": 453.92266666666666
+  },
+  "span_days_per_user": {
+    "p5": 0.000784842013888889,
+    "p25": 0.001989340277777778,
+    "p50": 0.0033091608796296298,
+    "p75": 0.41055990162037037,
+    "p95": 91.1998898356476,
+    "p99": 271.10198312268375,
+    "max": 447.92010658564817,
+    "mean": 14.12206069574846
+  },
+  "active_days_per_user": {
+    "p5": 1.0,
+    "p25": 1.0,
+    "p50": 1.0,
+    "p75": 2.0,
+    "p95": 13.0,
+    "p99": 41.01999999999953,
+    "max": 142.0,
+    "mean": 3.1243333333333334
+  },
+  "share_users_single_event": 0.0,
+  "clock_evidence": {
+    "first_ts_min": "2018-08-27",
+    "first_ts_max": "2019-11-26",
+    "last_ts_min": "2018-08-27",
+    "last_ts_max": "2019-11-29",
+    "share_first_before_documented_start": 0.0,
+    "share_last_within_7d_of_max": 0.022333333333333334,
+    "share_last_within_30d_of_max": 0.084,
+    "first_ts_by_month": {
+      "2018-08": 5,
+      "2018-09": 78,
+      "2018-10": 241,
+      "2018-11": 292,
+      "2018-12": 200,
+      "2019-01": 378,
+      "2019-02": 265,
+      "2019-03": 208,
+      "2019-04": 110,
+      "2019-05": 114,
+      "2019-06": 161,
+      "2019-07": 310,
+      "2019-08": 233,
+      "2019-09": 147,
+      "2019-10": 88,
+      "2019-11": 170
+    },
+    "last_ts_by_month": {
+      "2018-08": 4,
+      "2018-09": 57,
+      "2018-10": 226,
+      "2018-11": 272,
+      "2018-12": 176,
+      "2019-01": 323,
+      "2019-02": 273,
+      "2019-03": 207,
+      "2019-04": 112,
+      "2019-05": 121,
+      "2019-06": 146,
+      "2019-07": 306,
+      "2019-08": 253,
+      "2019-09": 182,
+      "2019-10": 99,
+      "2019-11": 243
+    },
+    "weekday_cycle_cv": 0.11660666626707394,
+    "active_calendar_days": 457
+  },
+  "meta": {
+    "mode": "sample_n3000_seed42",
+    "users_in_archive": 297915,
+    "users_processed": 3000,
+    "seed": 42,
+    "chunk_size": 5000,
+    "seconds": 23.6
+  }
+}

@@ -182,8 +182,8 @@ cython_debug/
 
 # --- Project-specific (DSML EdNet) ---
 # Never commit datasets, derived per-user data, or trained models (EdNet is CC BY-NC 4.0)
-data/
-models/
+/data/
+/models/
 *.zip
 *.parquet
 *.joblib
