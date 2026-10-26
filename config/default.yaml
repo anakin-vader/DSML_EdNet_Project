@@ -1,0 +1,20 @@
+# Defaults. Machine-specific paths come from environment variables, never from this file.
+#   EDNET_ZIP       path to EdNet-KT4.zip
+#   EDNET_DATA_DIR  where derived data goes (default: ./data, git-ignored)
+target:
+  # K and H are INITIAL HYPOTHESES; locked only after the pilot (docs/methodology.md).
+  observation_days: 14   # K
+  horizon_days: 30       # H
+  min_events: 5          # m
+  session_gap_minutes: 30
+  timestamps_shared_clock: null   # null = unverified; set true/false only from clock-test evidence
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  seed: 42
+pilot:
+  sample_users: 3000
+  seed: 42
+  K_grid: [7, 14, 21]
+  H_grid: [14, 30, 60]

@@ -179,3 +179,24 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# --- Project-specific (DSML EdNet) ---
+# Never commit datasets, derived per-user data, or trained models (EdNet is CC BY-NC 4.0)
+data/
+models/
+*.zip
+*.parquet
+*.joblib
+*.pkl
+*.csv
+!tests/fixtures/*.csv
+!demo/*.csv
+# Run outputs: keep only small metrics/figures
+reports/tmp/
+reports/**/*.parquet
+# Credentials / local config
+.env
+.env.*
+*.key
+config/local.yaml
+.claude/settings.local.json
