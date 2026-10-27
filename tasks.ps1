@@ -20,6 +20,8 @@ switch ($Task) {
         $env:PYTHONPATH = "$PSScriptRoot\src"; & .\.venv\Scripts\python.exe @args
     }
     "test" { Use-GitDesktopGit; & .\.venv\Scripts\python.exe -m pytest }
-    "app"  { & .\.venv\Scripts\python.exe -m streamlit run app/Home.py }
+    "app"  {  # dashboard at http://localhost:8501 (reads reports/ and models/final/; model files are git-ignored)
+        $env:PYTHONPATH = "$PSScriptRoot\src"; & .\.venv\Scripts\python.exe -m streamlit run app/Home.py --server.port 8501 @args
+    }
     default { Write-Error "Unknown task: $Task" }
 }
