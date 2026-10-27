@@ -200,21 +200,19 @@ def page_text(at) -> str:
     return " ".join(str(m.value) for m in at.markdown) + " ".join(str(c.value) for c in at.caption)
 
 
-@needs_models
 @pytest.mark.parametrize("page", PAGES)
 def test_every_page_runs_without_errors(page):
     at = run_page(page)
     assert not at.exception, [e.value for e in at.exception]
-    assert not at.error and len(at.markdown) > 5
+    # Predict needs the git-ignored models; without them it shows a short "unavailable" notice instead of the full page.
+    assert not at.error and len(at.markdown) > (5 if HAVE_MODELS or page != "predict" else 1)
 
 
-@needs_models
 def test_router_entrypoint_runs():
     at = AppTest.from_file(str(APP / "Home.py"), default_timeout=180).run()
     assert not at.exception and "Early Student Disengagement Risk Prediction" in page_text(at)
 
 
-@needs_models
 def test_model_page_labels_test_and_validation_and_marks_the_primary():
     at = run_page("models")
     t = page_text(at)
@@ -224,14 +222,12 @@ def test_model_page_labels_test_and_validation_and_marks_the_primary():
     assert not at.exception and "REAL · VALIDATION" in page_text(at) and "optimistic" in page_text(at)
 
 
-@needs_models
 def test_overview_numbers_on_the_page_are_the_report_numbers():
     t = page_text(run_page("overview"))
     for s in ("297,915", "131,441,538", "47,139", "45.5%"):
         assert s in t
 
 
-@needs_models
 def test_fairness_page_never_claims_fairness_is_proven():
     t = page_text(run_page("fairness"))
     assert "does not prove" in t and "not confirmed academic dropout" in t

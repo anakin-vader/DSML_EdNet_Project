@@ -29,7 +29,10 @@ def test_gitignore_covers_data_and_models():
 
 def test_source_package_named_data_is_not_ignored():
     # regression: an unanchored 'data/' rule once hid src/ednet_risk/data/ from git
-    out = subprocess.run(["git", "check-ignore", "src/ednet_risk/data/schema.py"], cwd=ROOT, capture_output=True)
+    try:
+        out = subprocess.run(["git", "check-ignore", "src/ednet_risk/data/schema.py"], cwd=ROOT, capture_output=True)
+    except FileNotFoundError:
+        pytest.skip("git not available on PATH")
     assert out.returncode == 1, "source package ednet_risk/data is being git-ignored"
     out = subprocess.run(["git", "check-ignore", "data/sample/x.parquet"], cwd=ROOT, capture_output=True)
     assert out.returncode == 0, "root data/ must stay ignored"

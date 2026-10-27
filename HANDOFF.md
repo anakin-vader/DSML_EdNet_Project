@@ -1,6 +1,6 @@
 # HANDOFF.md — cross-device continuation
 
-_Last updated: 2026-10-26 (desktop, evening). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
+_Last updated: 2026-10-27 (laptop, docs + demo prep). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
 
 ## Status
 | Phase | State |
@@ -11,7 +11,7 @@ _Last updated: 2026-10-26 (desktop, evening). Deadline: **2026-10-31**. Read `CL
 | 3 Cohort + features | **Done and verified** (72 features, 47,139 primary users, user-level splits, 38 tests pass). See "Phase 3 results". Models NOT trained. |
 | 4 Baselines + models | **DONE.** Validation stage, payment ablation (4A), freeze (`frozen_final.json`, commit 82f4686) and the **one-time held-out test evaluation are complete** (`reports/phase5_test/`, lock `TEST_EVALUATED.json`). Primary = payment-free HistGradientBoosting. Do NOT rerun the test or change the freeze. 59 tests pass. |
 | 5 Dashboard | **DONE and verified live** (5 pages, real frozen models, 91 tests; see "Phase 6 dashboard"). Run `.\tasks.ps1 app` -> http://localhost:8501 |
-| 6 Tests/docs hardening | scaffold only |
+| 6 Tests/docs hardening | **Docs done (2026-10-27, laptop)**: `docs/{project_report,demo_guide,viva_qa}.md`, README rewritten. Tests 83 pass / 8 skip on laptop (no models/ZIP). Still open: live demo with real models on the demo machine, clean-clone check, push. See "Laptop session 2026-10-27". |
 
 Verified: venv created, deps installed (numpy 2.5.4, pandas 3.1.0, scikit-learn 1.9.1, pyarrow 26, streamlit 1.66.1, plotly 7.1, pytest 9.1), `pytest` = 4 passed (config + repo-hygiene), `.gitignore` confirmed to ignore `.venv`, `data/`, `models/`, `*.zip`, `*.parquet`, `*.joblib`, `.env`. The full dataset was **not** extracted; nothing trained.
 
@@ -181,7 +181,17 @@ Data: `features.parquet` + `cohort.parquet`; primary cohort train/val/test as ab
 8. **Interpretation (val only):** LR coefficients, permutation importance on the validation split; save the best model to `models/` (git-ignored) and `reports/<run>/metrics.json` (the only source for dashboard numbers).
 Cost: CPU sklearn only; estimated 10-20 min total (not measured). GPU not needed.
 
-### Completion estimate (verified items only)
+## Laptop session 2026-10-27 (final documentation + demo prep; nothing retrained, no test rerun, no data touched)
+- **State:** commit 3923f58 on `main`, in sync with origin at session start; Python 3.13.15; `.venv` has numpy 2.5.4, pandas 3.1.0, scikit-learn 1.9.1, streamlit 1.66.1, plotly 7.1.0, pyarrow 26, pytest 9.1.1 (all match the desktop).
+- **Missing here (git-ignored, not regenerated):** `models/` entirely (so `models/final/` is absent), `EDNET_ZIP` unset, `data/` holds only the 3k sample cache (`data/sample_n3000_seed42`, 9.9 MB). Frozen reports under `reports/` are intact and unmodified.
+- **Tests (laptop, git on PATH via GitHub Desktop):** 83 passed, 8 skipped (7 need `models/final/`, 1 needs `EDNET_ZIP` + the local feature table). Before the fixes: 74 passed, 17 skipped, plus 1 failure when git is not on PATH.
+- **Fixes:** `test_source_package_named_data_is_not_ignored` now skips when git is missing (as its siblings do); the report-only page tests (every page, router, model page, overview numbers, fairness wording) no longer require models, so the laptop covers them (Predict is checked for the "unavailable" notice instead).
+- **Dashboard smoke test (AppTest, no models):** all 5 view scripts run with 0 exceptions and 0 errors; Predict shows "model files are not available", no buttons, no prediction. NOT done on this laptop: live browser run and real-model predictions (needs `models/final/`).
+- **Docs added:** `docs/project_report.md` (full write-up), `docs/demo_guide.md`, `docs/viva_qa.md`; README setup per machine and artifact transfer. Numbers were checked against `reports/phase5_test/metrics.json`.
+- **Remaining:** (1) run the app once with real `models/final/` on the demo machine (copy from desktop) and click through all 5 pages; (2) clean-clone check (clone, `setup`, `test`, `app`); (3) review the release; (4) optional, deferred by design: secondary-cohort models and K/H sensitivity (need a proper train/val/test protocol); (5) rehearse with `docs/demo_guide.md`.
+- **Evidence-based completion: ~94%.** Not 100% because the live demo with real models and the clean-clone check have not been verified since the last desktop session and the work is unpushed.
+
+### Completion estimate (verified items only; earlier estimate, superseded by the line above)
 ~92% (dashboard done and verified live; remaining ~8% = final documentation, demo rehearsal, clean-clone reliability check, push): Phases 0-6 incl. the frozen test evaluation and the dashboard are done and verified (cache, cohort lock, features, splits, 3 trained + frozen models, 51 tests, methodology). Remaining: one-time test evaluation + bootstrap vs recency + secondary cohort/sensitivity (~6%), Streamlit dashboard (~12%), final docs/results/hardening (~7%). Percentages are my weighting of the remaining work, not a measurement.
 
 ### Schedule (ahead of plan: Phase 3 finished Mon 26)
