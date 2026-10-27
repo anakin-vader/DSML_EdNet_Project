@@ -77,7 +77,6 @@ def test_unknown_source_is_only_a_warning():
 
 
 # ------------------------------------------------------------------------------------------------ eligibility / features
-@needs_models
 def test_eligibility_rules_match_the_training_cohort():
     ok = prepare(read_upload(csv_bytes(good_rows(days=(0, 1, 2)))).df, FROZEN)
     assert ok.eligible and ok.features.shape == (1, 68) and list(ok.features.columns) == FROZEN["feature_names"]

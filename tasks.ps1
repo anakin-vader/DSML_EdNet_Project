@@ -1,4 +1,4 @@
-# Windows helper. Usage: .\tasks.ps1 <setup|test|git-path|app>
+# Windows helper. Usage: .\tasks.ps1 <setup|test|verify|git-path|app>
 param([Parameter(Position = 0)][string]$Task = "test", [Parameter(ValueFromRemainingArguments = $true)]$args)
 
 function Use-GitDesktopGit {
@@ -18,6 +18,9 @@ switch ($Task) {
     }
     "run" {  # .\tasks.ps1 run -m ednet_risk.pipeline.pilot  (src/ on PYTHONPATH, no editable install needed)
         $env:PYTHONPATH = "$PSScriptRoot\src"; & .\.venv\Scripts\python.exe @args
+    }
+    "verify" {  # final release check; run where models/final/ exists. Exit code 0 PASS, 1 FAIL, 2 INCOMPLETE (e.g. models missing)
+        $env:PYTHONPATH = "$PSScriptRoot\src"; Use-GitDesktopGit; & .\.venv\Scripts\python.exe -m ednet_risk.pipeline.verify_release @args
     }
     "test" { Use-GitDesktopGit; & .\.venv\Scripts\python.exe -m pytest }
     "app"  {  # dashboard at http://localhost:8501 (reads reports/ and models/final/; model files are git-ignored)

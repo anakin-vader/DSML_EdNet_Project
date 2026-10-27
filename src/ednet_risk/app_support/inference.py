@@ -59,8 +59,9 @@ def read_upload(data: bytes) -> Upload:
     if len(data) > MAX_BYTES:
         return Upload(None, [f"The file is larger than {MAX_BYTES // 2**20} MB; a single student's file should be far smaller."])
     try:
-        df = pd.read_csv(io.BytesIO(data), dtype=str)
-    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as e:
+        # utf-8-sig: spreadsheet exports start with a BOM that would otherwise corrupt the first header name
+        df = pd.read_csv(io.BytesIO(data), dtype=str, encoding="utf-8-sig")
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError) as e:      # UnicodeDecodeError is a ValueError
         return Upload(None, [f"Could not read the file as CSV ({type(e).__name__})."])
     if list(df.columns) != COLUMNS:
         missing, extra = [c for c in COLUMNS if c not in df.columns], [c for c in df.columns if c not in COLUMNS]
@@ -130,8 +131,14 @@ def prepare(df: pd.DataFrame, frozen: dict, window_complete: bool = True) -> Pre
     feats = None
     if not only_payments and n_window > 0:
         f72, labels = window_table(ev, K, H, 0, cfg["session_gap_minutes"], PAYMENT_CODES)
-        assert set(names) <= set(f72.columns)
+        absent = [c for c in names if c not in f72.columns]
+        if absent:                                    # never substitute placeholders for a missing feature
+            raise ValueError(f"the feature code no longer produces the frozen feature(s): {absent[:5]}")
         feats = f72[names].reset_index(drop=True)
+        bad = [c for c in names if not np.isfinite(float(feats.iloc[0][c]))]
+        if bad:
+            reasons.append(f"Feature(s) could not be computed from this file ({', '.join(bad[:4])}); no prediction is made.")
+            feats = None
     daily = [0] * (K + 1)
     learn = in_win & ~np.isin(ev["action"].to_numpy(), PAYMENT_CODES)
     for d in (rel[learn] // MS_PER_DAY).astype(int):
@@ -151,30 +158,46 @@ def prepare(df: pd.DataFrame, frozen: dict, window_complete: bool = True) -> Pre
     return Prepared(feats, not reasons, reasons, ind, daily, warns)
 
 
-def load_models() -> dict:
-    """Load the three frozen payment-free bundles, verifying their SHA-256 against frozen_final.json."""
+def load_models(root=None) -> dict:
+    """Load the three frozen payment-free bundles, verifying their SHA-256, feature order and threshold against frozen_final.json."""
     from ..pipeline.phase4_train import sha256
-    frozen_path = PROJECT_ROOT / "reports" / "phase4_validation" / "frozen_final.json"
-    manifest_path = PROJECT_ROOT / "models" / "final" / "manifest.json"
+    base = root or PROJECT_ROOT
+    frozen_path = base / "reports" / "phase4_validation" / "frozen_final.json"
+    manifest_path = base / "models" / "final" / "manifest.json"
     if not frozen_path.exists():
         raise ModelsUnavailable("reports/phase4_validation/frozen_final.json is missing.")
     if not manifest_path.exists():
         raise ModelsUnavailable("models/final/ is missing. Model files are git-ignored: copy them from the machine that trained them "
                                 "or re-run the training pipeline described in HANDOFF.md.")
-    frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        wanted = {n: manifest["bundles"][n] for n in MODEL_ORDER}
+        for n in MODEL_ORDER:
+            frozen["models"][n]["sha256"], frozen["models"][n]["threshold"]        # presence check
+        frozen["feature_names"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise ModelsUnavailable(f"The manifest or the frozen configuration is unreadable or incomplete ({type(e).__name__}: {e}).") from e
     bundles = {}
     for n in MODEL_ORDER:
-        path = PROJECT_ROOT / manifest["bundles"][n]
+        path = base / wanted[n]
         if not path.exists():
-            raise ModelsUnavailable(f"{manifest['bundles'][n]} is missing.")
+            raise ModelsUnavailable(f"{wanted[n]} is missing.")
         if sha256(path) != frozen["models"][n]["sha256"]:
-            raise ModelsUnavailable(f"{manifest['bundles'][n]} does not match the frozen hash; refusing to use it.")
+            raise ModelsUnavailable(f"{wanted[n]} does not match the frozen hash; refusing to use it.")
         try:
-            bundles[n] = load_bundle(path)
+            b = load_bundle(path)
+            names, thr = b["feature_names"], float(b["threshold"])
+            b["pipeline"].predict_proba
         except RuntimeError as e:
             raise ModelsUnavailable(str(e)) from e
-        assert bundles[n]["feature_names"] == frozen["feature_names"]
+        except Exception as e:                                 # unreadable or malformed pickle despite a matching hash
+            raise ModelsUnavailable(f"{wanted[n]} could not be loaded ({type(e).__name__}).") from e
+        if names != frozen["feature_names"]:
+            raise ModelsUnavailable(f"{wanted[n]} was trained on a different feature list or order than the frozen configuration.")
+        if abs(thr - float(frozen["models"][n]["threshold"])) > 1e-12:
+            raise ModelsUnavailable(f"{wanted[n]} carries a decision threshold that differs from the frozen one.")
+        bundles[n] = b
     return {"bundles": bundles, "frozen": frozen}
 
 
@@ -182,6 +205,8 @@ def predict_all(models: dict, features: pd.DataFrame) -> dict:
     out = {}
     for n in MODEL_ORDER:
         r = predict(models["bundles"][n], features).iloc[0]
+        if not 0.0 <= float(r["p_inactive"]) <= 1.0:        # also false for NaN
+            raise ValueError(f"{n} returned an invalid probability: {r['p_inactive']}")
         out[n] = {"p_inactive": float(r["p_inactive"]), "flag": bool(r["flag_inactive"]), "threshold": float(models["bundles"][n]["threshold"])}
     return out
 

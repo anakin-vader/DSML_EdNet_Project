@@ -14,13 +14,16 @@ from ednet_risk.app_support.theme import MODEL_LABEL  # noqa: E402
 from ednet_risk.data.schema import COLUMNS  # noqa: E402
 
 theme.setup("Student Risk Prediction", "🎯")
+try:
+    models, unavailable = frozen_models(), None
+except ModelsUnavailable as e:
+    models, unavailable = None, e
 theme.hero("Student Risk Prediction", "Upload one student's EdNet-KT4 activity file and get the frozen models' estimate of whether the student will be inactive "
-           "for the 30 days after their first week.", "REAL FROZEN MODELS · RUNS LOCALLY")
+           "for the 30 days after their first week.", "REAL FROZEN MODELS · RUNS LOCALLY" if models else "MODEL FILES NOT LOADED")
 agg = need(report, "aggregates")
 
-try:
-    models = frozen_models()
-except ModelsUnavailable as e:
+if models is None:
+    e = unavailable
     theme.callout(f"<b>The trained model files are not available on this machine.</b> {theme.esc(e)}", "bad", "⛔")
     st.info("Model binaries are intentionally excluded from git. Everything else in the dashboard still works from the saved reports.")
     st.stop()
@@ -91,7 +94,11 @@ with right:
                           "".join(f"<li>{theme.esc(r)}</li>" for r in prep.reasons) + "</ul>"
                           "The models learned from students with at least 5 events on at least 2 active days in their first 7 days, so a score here would be unreliable.", "bad", "⛔")
         else:
-            res = predict_all(models, prep.features)
+            try:
+                res = predict_all(models, prep.features)
+            except Exception as e:                               # never show a partial or invalid score
+                st.error(f"No prediction could be made: {type(e).__name__}: {e}")
+                st.stop()
             prim = res["hist_gb"]
             p = prim["p_inactive"]
             a, b = st.columns(2)

@@ -8,7 +8,8 @@ come from the frozen models. The only synthetic content is the Predict page's de
 1. Machine with the **model files**: `models/final/` (`manifest.json` + 3 `.joblib`) must exist. They are git-ignored, so copy
    them from the desktop (USB / cloud drive) into the repo's `models/final/`. Without them four pages work and the Predict
    page says "model files are not available" — it never fakes a prediction.
-2. `.\tasks.ps1 setup` (once), `.\tasks.ps1 test` (expect all pass; a few skip without models/ZIP), then `.\tasks.ps1 app`.
+2. On a machine with the models, `.\tasks.ps1 verify` should say PASS (it checks hashes, thresholds and real inference).
+   Then `.\tasks.ps1 setup` (once), `.\tasks.ps1 test` (expect all pass; a few skip without models/ZIP), then `.\tasks.ps1 app`.
 3. Open http://localhost:8501, click through all five pages once, and have a copy of `reports/phase5_test/comparison.md` ready as
    a fallback. The ZIP and the feature tables are **not** needed for the demo.
 4. If the dashboard cannot run at all, present `docs/results.md` and `docs/project_report.md` (screenshots are not stored in git, so

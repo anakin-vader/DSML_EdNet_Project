@@ -2,6 +2,7 @@
 numpy>=2.0,<3
 pandas>=2.2,<4
 scikit-learn>=1.5,<2
+scipy>=1.11              # imported directly (modeling/models.py); also a scikit-learn dependency
 pyarrow>=15
 pyyaml>=6
 joblib>=1.3

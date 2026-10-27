@@ -32,12 +32,22 @@ Run modules with `.\tasks.ps1 run -m ednet_risk.<module>` (puts `src/` on `PYTHO
 | | Laptop (demo / documentation) | Desktop (full pipeline) |
 |---|---|---|
 | Needed | clone + `.\tasks.ps1 setup`; `models/final/` copied over for live predictions | the above plus `EdNet-KT4.zip` (`$env:EDNET_ZIP`), optional `$env:EDNET_DATA_DIR` |
-| Works without extra files | all reports, four dashboard pages, ~83 tests (8 skip) | everything |
+| Works without extra files | all reports, four dashboard pages, 114 tests (7 skip without models/ZIP) | everything |
 | Do **not** do | extract the archive, retrain, or re-run the test evaluation | re-run the test evaluation (locked) |
 
 **Git-ignored artifacts** (copy from the desktop, never commit): `models/final/` (`manifest.json` + `hist_gb_nopay.joblib`,
 `random_forest_nopay.joblib`, `logreg_nopay.joblib`; hash-checked on load), `models/primary_v1/` and `models/ablation_nopay/`
 (only for the 72-feature reference and ablation), `data/` (event cache and feature tables). Only `models/final/` is needed to demo.
+
+**Final release check (run where `models/final/` exists, e.g. the desktop):**
+```powershell
+.\tasks.ps1 verify                                   # add: --out reports\release_verification  (writes verification.json/.md)
+$env:EDNET_ZIP = "path/to/EdNet-KT4.zip"; .\tasks.ps1 verify --require-real-parity   # also compares the upload path with the stored training features
+```
+It verifies the freeze file hash, the model files' SHA-256, feature order and thresholds, loads all three models, runs real
+inference on synthetic students and compares the dashboard path with direct model inference, then runs the model-dependent
+tests. Verdict `PASS` (exit 0), `FAIL` (1) or `INCOMPLETE` (2, e.g. models missing: never reported as a pass). It trains and
+evaluates nothing.
 
 Full-data pipeline (desktop only; order): `phase1 --all` -> `phase2_full` -> `phase3_features` -> `phase4_train` ->
 `phase4a_ablation` -> `phase5_freeze` -> `phase5_test_eval` (one time; locked) -> `phase6_aggregates`, each via
