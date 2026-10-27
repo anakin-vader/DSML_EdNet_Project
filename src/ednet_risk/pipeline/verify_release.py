@@ -89,6 +89,14 @@ def check_reports(root: Path) -> Check:
                  "; ".join(problems) if problems else "test report matches the frozen primary model, split size, feature count and all three thresholds")
 
 
+def _features(prep, what: str, problems: list[str]):
+    """The 1 x n feature array of a prepared student, or None after recording why there is none (not an AttributeError on `None`)."""
+    if not prep.eligible or prep.features is None:
+        problems.append(f"{what}: no features computed ({'; '.join(prep.reasons) or 'not eligible'})")
+        return None
+    return prep.features.to_numpy(float)
+
+
 def check_feature_path(root: Path) -> Check:
     """The dashboard's CSV -> features path on synthetic students (no models needed): frozen names/order, finite values, and the
     training-time invariances (row order, exact duplicates, payment events excluded)."""
@@ -99,22 +107,26 @@ def check_feature_path(root: Path) -> Check:
         up = read_upload(df.to_csv(index=False).encode("utf-8"))
         if up.df is None:
             return Check("feature_path", FAIL, f"synthetic {profile} student rejected by the upload validator: {up.errors}")
-        base = prepare(up.df, frozen)
-        if not base.eligible or base.features is None:
-            problems.append(f"{profile}: not eligible ({base.reasons})")
-            continue
-        if list(base.features.columns) != names or base.features.shape != (1, len(names)):
-            problems.append(f"{profile}: feature names/order differ from the frozen list")
-        if not np.isfinite(base.features.to_numpy(float)).all():
-            problems.append(f"{profile}: non-finite feature value")
-        shuffled = pd.concat([df, df.iloc[:5]]).sample(frac=1.0, random_state=1)           # shuffled + 5 exact duplicates
-        if not np.allclose(prepare(shuffled, frozen).features.to_numpy(float), base.features.to_numpy(float), rtol=0, atol=1e-12):
-            problems.append(f"{profile}: features change with row order / exact duplicates")
-        pay = pd.DataFrame([[str(int(df["timestamp"].astype(np.int64).min()) + 5_000 + i * 1_000), "pay", f"p{i}", None, None, None, None]
-                            for i in range(3)], columns=df.columns)
-        with_pay = prepare(pd.concat([df, pay]), frozen)
-        if not np.allclose(with_pay.features.to_numpy(float), base.features.to_numpy(float), rtol=0, atol=1e-12):
-            problems.append(f"{profile}: payment events changed the payment-free features")
+        try:
+            base = prepare(up.df, frozen)
+            base_x = _features(base, f"{profile} synthetic student", problems)
+            if base_x is None:
+                continue
+            if list(base.features.columns) != names or base_x.shape != (1, len(names)):
+                problems.append(f"{profile}: feature names/order differ from the frozen list")
+            if not np.isfinite(base_x).all():
+                problems.append(f"{profile}: non-finite feature value")
+            shuffled = pd.concat([df, df.iloc[:5]]).sample(frac=1.0, random_state=1)       # shuffled + 5 exact duplicates
+            x = _features(prepare(shuffled, frozen), f"{profile} shuffled with duplicates", problems)
+            if x is not None and not np.allclose(x, base_x, rtol=0, atol=1e-12):
+                problems.append(f"{profile}: features change with row order / exact duplicates")
+            pay = pd.DataFrame([[str(int(df["timestamp"].astype(np.int64).min()) + 5_000 + i * 1_000), "pay", f"p{i}", None, None, None, None]
+                                for i in range(3)], columns=df.columns)
+            x = _features(prepare(pd.concat([df, pay]), frozen), f"{profile} with payment events", problems)
+            if x is not None and not np.allclose(x, base_x, rtol=0, atol=1e-12):
+                problems.append(f"{profile}: payment events changed the payment-free features")
+        except Exception as e:                  # a broken feature path is a FAIL of this check, not a crash of the verifier
+            problems.append(f"{profile}: feature path raised {type(e).__name__}: {e}")
     return Check("feature_path", FAIL if problems else PASS,
                  "; ".join(problems) if problems else f"{len(names)} frozen features in frozen order, finite, invariant to row order, duplicates and payment events")
 

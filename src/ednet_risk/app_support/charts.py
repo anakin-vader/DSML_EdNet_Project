@@ -66,8 +66,9 @@ def metric_bars(rows: dict, metric: str, order: list[str], ytitle: str, height=3
     labels = [MODEL_LABEL[k] for k in order]
     vals = [rows[k][metric] for k in order]
     colors = [MODEL_COLOR.get(k, GRAY) for k in order]
-    fig = go.Figure(go.Bar(x=labels, y=vals, marker=dict(color=colors, cornerradius=4), text=[f"{v:.3f}" for v in vals], textposition="outside",
-                           cliponaxis=False, hovertemplate="%{x}<br>" + ytitle + ": %{y:.3f}<extra></extra>"))
+    fig = go.Figure(go.Bar(x=labels, y=vals, name=ytitle, showlegend=False, marker=dict(color=colors, cornerradius=4),   # no "trace 0" legend entry
+                           text=[f"{v:.3f}" for v in vals], textposition="outside", cliponaxis=False,
+                           hovertemplate="%{x}<br>" + ytitle + ": %{y:.3f}<extra></extra>"))
     if floor is not None:                       # a legend entry instead of an in-plot label, which collided with the bars
         fig.add_trace(go.Scatter(x=labels, y=[floor] * len(labels), mode="lines", name=f"No-skill level (prevalence {floor:.3f})",
                                  line=dict(color=MUTED, dash="dot", width=2), hoverinfo="skip"))

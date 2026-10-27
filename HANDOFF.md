@@ -1,6 +1,6 @@
 # HANDOFF.md — cross-device continuation
 
-_Last updated: 2026-10-27 (laptop, docs + demo prep). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
+_Last updated: 2026-10-27 (desktop: release verification + final polish; see "Desktop release verification and final polish"). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
 
 ## Status
 | Phase | State |
@@ -216,6 +216,25 @@ Cost: CPU sklearn only; estimated 10-20 min total (not measured). GPU not needed
 **Blockers that need the desktop (or `models/final/` copied):** (1) `.\tasks.ps1 verify --out reports\release_verification` -> expect PASS; (2) with `EDNET_ZIP` set, `verify --require-real-parity`; (3) a live click-through of Predict with real models; (4) review/commit the generated verification report if wanted. review before remote synchronization.
 **Not changed:** models, thresholds, metrics, splits, reports, test evaluation.
 **Evidence-based completion: ~97%.** Remaining 3% = items (1)-(3) above, which can only be verified with the real binaries.
+
+## Desktop release verification and final polish (2026-10-27, desktop; no retraining, no test rerun, nothing pushed)
+**Verification of HEAD `2acee2e` with the real artifacts** (`models/final/`, `EDNET_ZIP=path/to/EdNet-KT4.zip`):
+- `.\tasks.ps1 verify --require-real-parity`: **PASS, exit 0** (freeze file, report consistency, feature path, model files + load, inference match, sanity, 35 model tests, real-ZIP parity: 30 real train students reproduce stored features and predictions). Reports written to the session scratchpad, not the repo.
+- Full pytest: **121 passed, 0 skipped** with the ZIP; 120 passed + 1 skipped (ZIP-only parity test) without it.
+- Independent integrity check (own script, raw joblib, not the app loader): SHA-256 of the 3 files == manifest == freeze; each equals its ablation source; feature order (68, no payment) and thresholds (HGB 0.3512, RF 0.3885, LR 0.3575) equal freeze and test report; scikit-learn 1.9.1; **validation** split rescored (test rows filtered out first): PR-AUC/ROC-AUC reproduce the freeze to 1e-9; dashboard `predict_all` == raw `predict_proba` on 250 validation students x 3 models (max diff 5.6e-16, 0 flag mismatches); train/val/test user-id fingerprints equal the freeze.
+- Real browser (headless Edge over DevTools, fresh server): **84/84 assertions** (87/87 after the polish below): all 5 pages, no Streamlit exception or uncaught JS error; synthetic steady 21% / fading 75% equal raw sklearn and are badged SYNTHETIC; 3 real train-split students scored 67% / 19% / 52% == stored-feature inference; payment events, post-day-7 events, row shuffling and a UTF-8 BOM leave the score unchanged; 9 bad uploads (seconds timestamps, extra column, unknown action, header only, empty, binary, plain text, 3 events, 1 active day) give clear errors/refusals and never a score. Only console noise: two 404s for `/predict/_stcore/host-config|health` on direct deep links (Streamlit frontend, not an app fault).
+- 398 protected files (all `models/`, all `reports/` incl. `TEST_EVALUATED.json`, both feature tables, `config/default.yaml`) hashed before and after: **0 changed, 0 added, 0 removed.**
+- Review note, not changed: the verifier's `inference_matches_direct` compares `predict_all` with `predict()`, and `predict_all` calls `predict()`, so on its own it cannot catch a scoring bug; the independent check above covers that.
+
+**Final polish (source + tests only):**
+1. Model Comparison table printed **"nan"** for Brier/ECE of the rule-based baselines (pandas turns a missing value into NaN, so the old `v is None` test never matched). New `theme.fmt_metric` (None or NaN -> "N/A", otherwise the value to 3 decimals) used in `app/views/models.py`; the caption now says "N/A for the rule-based baselines". Saved reports untouched; the baselines genuinely have no Brier/ECE in `metrics.json`.
+2. PR-AUC chart legend showed a stray **"trace 0"**: the bar trace is now named and `showlegend=False` (`charts.metric_bars`); the legend lists only the no-skill line; every plotted value unchanged.
+3. `verify_release.check_feature_path`: a synthetic student with no features (ineligible, or a variant that comes back without features) raised an `AttributeError`; new `_features` helper records "<what>: no features computed (<reasons>)", and any exception in the feature path becomes a FAIL with the exception type and message. The healthy path still PASSes.
+4. **Tests:** new `tests/test_release_polish.py` (17 tests). Run against the pre-polish source, 14 fail and 3 (values preserved, chart without floor, healthy feature path) pass, so they are real regression tests. Full suite after the polish: **138 passed, 0 skipped** with the ZIP; 137 passed + 1 skipped without it. `verify --require-real-parity` is **PASS** again; browser 87/87 on a fresh server (table shows N/A, legend has no "trace" entry, screenshot checked).
+5. Not changed: models, thresholds, splits, features, reports, held-out evaluation, any other UI.
+
+**Servers (nothing was stopped; awaiting the owner's approval):** port 8501 = stale `streamlit run` (python3.13 PID 97600, launcher PID 49936, started 09:41, i.e. before today's hardening); 8502 = session verification server (PID 109188, launcher 114480); 8503 = server on the polished code (PID 111224, launcher 86712). For the demo: stop 8501 and 8502, keep or restart one server (`.\tasks.ps1 app`) on a fresh start.
+**Remaining before the professor demo:** owner's timed rehearsal (10-12 min) with `docs/demo_guide.md`; stop the stale servers; review before remote synchronization; if demoing on another machine copy `models/final/` (needs scikit-learn 1.9.1, else the loader refuses by design). **Evidence-based completion: ~98%.**
 
 ### Completion estimate (verified items only; earlier estimate, superseded by the line above)
 ~92% (dashboard done and verified live; remaining ~8% = final documentation, demo rehearsal, clean-clone reliability check, push): Phases 0-6 incl. the frozen test evaluation and the dashboard are done and verified (cache, cohort lock, features, splits, 3 trained + frozen models, 51 tests, methodology). Remaining: one-time test evaluation + bootstrap vs recency + secondary cohort/sensitivity (~6%), Streamlit dashboard (~12%), final docs/results/hardening (~7%). Percentages are my weighting of the remaining work, not a measurement.

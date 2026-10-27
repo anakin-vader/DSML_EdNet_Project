@@ -120,3 +120,8 @@ def fmt_int(n) -> str:
 
 def pct(x, d: int = 1) -> str:
     return f"{100 * x:.{d}f}%"
+
+
+def fmt_metric(v, d: int = 3) -> str:
+    """A metric to `d` decimals; "N/A" when it does not apply (None, or the NaN pandas turns a missing value into)."""
+    return "N/A" if v is None or v != v else f"{v:.{d}f}"

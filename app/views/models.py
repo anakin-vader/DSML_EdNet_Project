@@ -56,10 +56,10 @@ for k in order:
                  "F1": r["f1"], "Accuracy": r["accuracy"], "Balanced acc.": r["balanced_accuracy"], "Brier": r.get("brier"), "ECE": r.get("ece")})
 metric_cols = ("PR-AUC", "ROC-AUC", "Precision", "Recall", "F1", "Accuracy", "Balanced acc.", "Brier", "ECE")
 table = pd.DataFrame(rows)
-for c_ in metric_cols:                                    # text, so baselines without Brier/ECE show a dash instead of "None"
-    table[c_] = table[c_].map(lambda v: "–" if v is None else f"{v:.3f}")
+for c_ in metric_cols:                                    # text; pandas turns a missing Brier/ECE into NaN, which must not print as "nan"
+    table[c_] = table[c_].map(theme.fmt_metric)
 st.dataframe(table, hide_index=True, width="stretch")
-st.caption("★ primary model. Brier and ECE (expected calibration error) apply to probability models only; lower is better. "
+st.caption("★ primary model. Brier and ECE (expected calibration error) apply to probability models only (N/A for the rule-based baselines); lower is better. "
            "'Always predict inactive' has recall 1 and precision equal to the prevalence — a trivial strategy that F1 alone would flatter.")
 
 a, b = st.columns(2)
