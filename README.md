@@ -32,7 +32,7 @@ Run modules with `.\tasks.ps1 run -m ednet_risk.<module>` (puts `src/` on `PYTHO
 | | Laptop (demo / documentation) | Desktop (full pipeline) |
 |---|---|---|
 | Needed | clone + `.\tasks.ps1 setup`; `models/final/` copied over for live predictions | the above plus `EdNet-KT4.zip` (`$env:EDNET_ZIP`), optional `$env:EDNET_DATA_DIR` |
-| Works without extra files | all reports, four dashboard pages, 114 tests (7 skip without models/ZIP) | everything |
+| Works without extra files | all reports, four dashboard pages, the report-only tests (model- and ZIP-dependent tests skip automatically) | everything: 138 tests pass (verified on the desktop with `models/final/` and `EDNET_ZIP`; 137 pass + 1 skip without the ZIP) |
 | Do **not** do | extract the archive, retrain, or re-run the test evaluation | re-run the test evaluation (locked) |
 
 **Git-ignored artifacts** (copy from the desktop, never commit): `models/final/` (`manifest.json` + `hist_gb_nopay.joblib`,
