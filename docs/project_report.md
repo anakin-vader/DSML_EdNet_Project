@@ -124,6 +124,12 @@ vs 71%, with recall 81% vs 90% and precision 0.41 vs 0.69; it over-predicts paye
 So removing payment **reduces but does not remove** the disparity, and it does **not prove fairness**. No other attributes
 (country, age, gender, device) are available, so no wider audit was possible.
 
+### Accuracy investigation (Phase 8, after the freeze)
+The frozen primary model scores 0.710 test accuracy because its max-F1 threshold favours recall (0.888). A validation-only sweep
+reached about 0.735 validation accuracy near threshold 0.5 (recall about 0.74), and a 5-fold training-split cross-validation of 18
+extra pace-relative features changed accuracy by +0.0005 and ROC-AUC by +0.002, below the pre-specified minimum. The official model was
+kept unchanged. These figures are validation or cross-validation numbers, not held-out test results. Details: `docs/accuracy_investigation.md`.
+
 ## 12. Limitations
 - Target is future inactivity, not dropout; 13% of "inactive" students return later.
 - Cohort conditioned on a second active day in week 1; not representative of single-session users.

@@ -35,6 +35,13 @@ HistGradientBoosting PR-AUC 0.769, ROC-AUC 0.825, F1 0.749. The primary payment-
 commercial status that an instructor cannot act on and that plausibly proxies socioeconomic circumstances (see
 `docs/methodology.md` section 5a).
 
+## Accuracy investigation (not a new result)
+Test accuracy of the frozen primary model is 0.710 because its threshold favours recall (0.888). Two follow-ups were run without
+touching the test split and without changing any official artifact: a validation-only threshold sweep (best validation accuracy about
+0.735 at a threshold near 0.5, with recall about 0.74) and a 5-fold cross-validation on the training split comparing the 68 features with
+68 + 18 pace-relative features (accuracy about 0.73 for both, ROC-AUC +0.002, accuracy change +0.0005, below the pre-specified
++0.005). These are validation and training-split numbers, not held-out test results. See `docs/accuracy_investigation.md`.
+
 ## Fairness and limitations
 - **Removing payment information does not prove fairness.** On the test split payers (28%) are inactive 23.2% of the time,
   non-payers 54.3%. The primary model flags 46% of payers and 71% of non-payers, with recall for truly inactive students of

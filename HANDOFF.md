@@ -2,6 +2,12 @@
 
 _Last updated: 2026-10-27 (desktop: release verification + final polish; see "Desktop release verification and final polish"). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
 
+## Phase 8 accuracy investigation (2026-10-28, desktop; documentation only, nothing official changed)
+- **8A** (validation only, frozen models scored, nothing fitted): accuracy 0.711 at the frozen threshold; best 0.735 at thr ~0.5 (recall ~0.74); 0.726 with recall >= 0.80; majority 0.545. Code/outputs: `experiments/phase8a_val_audit/`.
+- **8B** (training split only, 5-fold CV, nested thresholds, frozen HGB hyperparameters): 68 vs 68 + 18 pace features: accuracy 0.7292 -> 0.7297 (+0.0005), ROC-AUC 0.8065 -> 0.8088. Pre-specified rule (+0.005 acc and AUC, 4/5 folds) NOT met -> stopped. Code/outputs: `experiments/phase8b_pace_cv/`.
+- **Decision (owner):** keep the frozen 68-feature payment-free HGB. Test accuracy stays 0.710. The ~73% numbers are validation/CV, NOT held-out results. 80% is not claimed impossible.
+- Docs added: `docs/accuracy_investigation.md`, short sections in `docs/results.md`, `docs/project_report.md`, viva Q18a/Q18b, `experiments/README.md`. Documentation updates recorded in Git.
+
 ## Status
 | Phase | State |
 |---|---|

@@ -200,3 +200,7 @@ reports/**/*.parquet
 *.key
 config/local.yaml
 .claude/settings.local.json
+
+# Phase 8 experiment: per-student derived data (EdNet is CC BY-NC; do not redistribute)
+experiments/**/*.npy
+experiments/**/__pycache__/

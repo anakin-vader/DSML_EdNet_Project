@@ -80,6 +80,20 @@ validation). All actionable learning behaviours.
 Tabular features, ~33k training rows and the need for transparency favour classical models; the gain from deeper models is unlikely
 to justify the cost. Listed as future work, not claimed.
 
+**Q18a. Why is accuracy only 71%? Did you try to improve it?**
+The frozen threshold maximises F1, so the model flags 64% of students to reach recall 0.89; the false alarms lower accuracy. I checked
+this without touching the test set. On validation, moving the threshold to about 0.5 gives about 0.735 accuracy but recall falls to
+about 0.74; that is a validation figure, chosen on the same split, not a test result. I then tested 18 extra features describing each
+student's own rhythm (last-session size, recency relative to their usual gaps, daily activity over the last week) with 5-fold
+cross-validation on the training data only: accuracy changed by +0.0005 and ROC-AUC by +0.002, below the minimum I had fixed in
+advance (+0.005), so I kept the original model. This does not prove 80% is impossible; it shows that, with these engagement features
+and this target, accuracy stays at about 71-73%, and the model's value is ranking (ROC-AUC 0.81 vs 0.77 for recency).
+
+**Q18b. Why not pick the best threshold and report 73%?**
+Because the threshold was selected on validation data, and the test split was already used once for the frozen configuration. Reporting
+a new test number for a changed threshold would be a second look at the test set. The frozen operating point is a documented,
+recall-oriented policy choice; the threshold is adjustable in practice according to intervention capacity.
+
 ## Payment and fairness
 **Q19. What is the payment ablation and why did you do it?**
 Payment (pay/refund/coupon) is commercial status; payers go inactive 23% vs 54%. Dropping those features costs 0.008–0.018 PR-AUC, removing
