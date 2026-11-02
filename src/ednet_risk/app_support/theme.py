@@ -28,8 +28,7 @@ footer {{ visibility: hidden; }}
         padding: 1.7rem 2rem; margin-bottom: 1.2rem; }}
 .hero h1 {{ color: #fff; font-size: 2.0rem; line-height: 1.2; margin: 0 0 .35rem 0; padding: 0; font-weight: 700; }}
 .hero p {{ color: #dbe8fb; margin: 0; font-size: 1.02rem; max-width: 62rem; }}
-.hero .tag {{ display: inline-block; background: rgba(255,255,255,.16); border-radius: 999px; padding: .15rem .7rem;
-             font-size: .78rem; margin-bottom: .6rem; letter-spacing: .03em; }}
+.hero .tag {{ color: #aecaf3; font-size: .74rem; font-weight: 600; margin-bottom: .45rem; letter-spacing: .09em; }}
 .kpi {{ background: {SURFACE}; border: 1px solid rgba(11,11,11,.10); border-radius: 14px; padding: 1rem 1.15rem; height: 100%; }}
 .kpi .l {{ color: {INK2}; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }}
 .kpi .v {{ color: {INK}; font-size: 2.0rem; font-weight: 700; line-height: 1.15; margin-top: .15rem; }}
@@ -38,13 +37,20 @@ footer {{ visibility: hidden; }}
 .card {{ background: {SURFACE}; border: 1px solid rgba(11,11,11,.10); border-radius: 14px; padding: 1.1rem 1.3rem; margin-bottom: .8rem; }}
 .card h4 {{ margin: 0 0 .4rem 0; font-size: 1.05rem; }}
 .card p, .card li {{ color: {INK2}; font-size: .95rem; }}
-.badge {{ display: inline-block; border-radius: 999px; padding: .12rem .65rem; font-size: .74rem; font-weight: 650;
-         letter-spacing: .03em; margin-right: .4rem; vertical-align: middle; }}
-.badge.test {{ background: #184f95; color: #fff; }}
-.badge.val {{ background: #cde2fb; color: #0d366b; }}
-.badge.real {{ background: #e3f4ec; color: #006300; border: 1px solid #b6e2cc; }}
-.badge.synthetic {{ background: #fab219; color: #0b0b0b; }}
-.badge.frozen {{ background: #eeede8; color: {INK}; border: 1px solid #c3c2b7; }}
+/* Status labels, not controls: square-ish corners, a leading status dot, no hover/pointer affordance. */
+.badge {{ display: inline-flex; align-items: center; gap: .4rem; border-radius: 4px; padding: .12rem .55rem; font-size: .72rem;
+         font-weight: 600; letter-spacing: .05em; margin-right: .5rem; vertical-align: middle; border: 1px solid; cursor: default;
+         user-select: none; }}
+.badge::before {{ content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; flex: none; }}
+.badge.test {{ background: #e3eefc; color: #184f95; border-color: #9ec5f4; }}
+.badge.val {{ background: #f6f9fe; color: #184f95; border-color: #9ec5f4; border-style: dashed; }}
+.badge.val::before {{ background: transparent; border: 2px solid currentColor; box-sizing: border-box; }}
+.badge.real {{ background: #e3f4ec; color: #006300; border-color: #b6e2cc; }}
+.badge.synthetic {{ background: #fff3d1; color: #5a3b00; border-color: #fab219; }}
+.badge.frozen {{ background: #eeede8; color: {INK2}; border-color: #c3c2b7; }}
+.side-info {{ border-left: 3px solid {BLUE}; padding: .1rem 0 .1rem .7rem; margin: .2rem 0 .6rem 0; }}
+.side-info .t {{ font-weight: 700; color: {INK}; font-size: 1rem; line-height: 1.25; }}
+.side-info .s {{ color: {INK2}; font-size: .82rem; margin-top: .15rem; }}
 .callout {{ border-radius: 12px; padding: .85rem 1.1rem; margin: .5rem 0 1rem 0; font-size: .95rem; border: 1px solid; }}
 .callout.info {{ background: #eef5fe; border-color: #b7d3f6; color: #0d366b; }}
 .callout.warn {{ background: #fff6e0; border-color: #f2d58b; color: #5a3b00; }}
@@ -79,14 +85,23 @@ def kpi(label: str, value: str, sub: str = "", accent: bool = False) -> None:
                 unsafe_allow_html=True)
 
 
+BADGE_HINT = {"test": "Status label: metrics from the held-out test set, evaluated once", "val": "Status label: metrics from the validation split (used to tune settings)",
+              "real": "Status label: computed from the real EdNet data", "frozen": "Status label: the models and thresholds are frozen and are not retrained here",
+              "synthetic": "Status label: generated demonstration data"}
+
+
 def badge(kind: str) -> str:
     text = {"test": "REAL · HELD-OUT TEST", "val": "REAL · VALIDATION", "real": "REAL DATA", "frozen": "FROZEN MODEL",
             "synthetic": "⚠ SYNTHETIC DEMO — NOT A REAL STUDENT"}[kind]
-    return f'<span class="badge {kind}">{text}</span>'
+    return f'<span class="badge {kind}" title="{BADGE_HINT[kind]}">{text}</span>'
 
 
 def badges(*kinds: str) -> None:
     st.markdown("".join(badge(k) for k in kinds), unsafe_allow_html=True)
+
+
+def sidebar_info(title: str, sub: str) -> None:
+    st.markdown(f'<div class="side-info"><div class="t">{esc(title)}</div><div class="s">{esc(sub)}</div></div>', unsafe_allow_html=True)
 
 
 def callout(text: str, kind: str = "info", icon: str = "") -> None:
@@ -108,7 +123,7 @@ def pipeline(steps: list[tuple[str, str]]) -> None:
 def setup(title: str, icon: str) -> None:
     """Common page start. set_page_config is a no-op error if called twice, so ignore that."""
     try:
-        st.set_page_config(page_title=f"{title} · EdNet Disengagement Risk", page_icon=icon, layout="wide")
+        st.set_page_config(page_title=f"{title} · Student Disengagement Risk", page_icon=icon, layout="wide")
     except Exception:
         pass
     inject()

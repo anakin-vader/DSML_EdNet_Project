@@ -14,8 +14,7 @@ test = need(report, "test")
 agg = need(report, "aggregates")
 
 theme.hero("Early Student Disengagement Risk Prediction",
-           "Can a student's first week of activity tell us who is likely to go quiet for the next 30 days? "
-           "A data-science and machine-learning study on the EdNet-KT4 learning logs.", "DS & ML END-SEMESTER PROJECT · EdNet-KT4")
+           "Predict future student inactivity using early learning behaviour and machine learning.")
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:

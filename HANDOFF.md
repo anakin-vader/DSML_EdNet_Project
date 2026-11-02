@@ -2,6 +2,11 @@
 
 _Last updated: 2026-10-27 (desktop: release verification + final polish; see "Desktop release verification and final polish"). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
 
+## Frontend cleanup (2026-11-02, presentation only; no models, thresholds, reports or data touched)
+- Removed the course tag and question-style subtitle on Overview; sidebar is now "Student Inactivity Prediction / 7-day activity window · 30-day inactivity horizon". Status badges restyled as non-interactive labels (square corners, status dot, `cursor: default`, tooltip); hero tags are plain eyebrow text.
+- **Real bug fixed:** clicking the highlighted Evaluation-set segment cleared the control and silently showed test content (even when Validation had been selected). `app/views/models.py` now keeps one set selected (`on_change` restore). Switching only reads saved reports.
+- Tests: `tests/test_frontend_cleanup.py` (new). Verified in a real browser: all five pages, selector, real frozen-model prediction.
+
 ## Phase 8 accuracy investigation (2026-10-28, desktop; documentation only, nothing official changed)
 - **8A** (validation only, frozen models scored, nothing fitted): accuracy 0.711 at the frozen threshold; best 0.735 at thr ~0.5 (recall ~0.74); 0.726 with recall >= 0.80; majority 0.545. Code/outputs: `experiments/phase8a_val_audit/`.
 - **8B** (training split only, 5-fold CV, nested thresholds, frozen HGB hyperparameters): 68 vs 68 + 18 pace features: accuracy 0.7292 -> 0.7297 (+0.0005), ROC-AUC 0.8065 -> 0.8088. Pre-specified rule (+0.005 acc and AUC, 4/5 folds) NOT met -> stopped. Code/outputs: `experiments/phase8b_pace_cv/`.

@@ -6,7 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_title="EdNet Disengagement Risk", page_icon="🎓", layout="wide")
+from ednet_risk.app_support import theme  # noqa: E402
+
+st.set_page_config(page_title="Student Disengagement Risk", page_icon="🎓", layout="wide")
 
 pages = [
     st.Page("views/overview.py", title="Overview", icon="🏠", default=True),
@@ -16,7 +18,6 @@ pages = [
     st.Page("views/predict.py", title="Student Risk Prediction", icon="🎯"),
 ]
 with st.sidebar:
-    st.markdown("### 🎓 EdNet-KT4\n**Early disengagement risk**")
-    st.caption("Predicts *future inactivity* (not confirmed dropout) from a student's first 7 days. All figures come from saved, "
-               "genuine reports; the held-out test set was evaluated once.")
+    theme.inject()
+    theme.sidebar_info("Student Inactivity Prediction", "7-day activity window · 30-day inactivity horizon")
 st.navigation(pages).run()

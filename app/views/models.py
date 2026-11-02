@@ -18,9 +18,21 @@ abl, val72, frozen = need(report, "ablation"), need(report, "validation"), need(
 theme.hero("Model Comparison", "Logistic Regression, Random Forest and HistGradientBoosting, each trained without any payment information, "
            "against simple rules. The primary model is the payment-free HistGradientBoosting.", "PRIMARY COHORT · PAYMENT-FREE MODELS")
 
-choice = st.segmented_control("Evaluation set", ["Held-out test (final)", "Validation (used to pick settings)"], default="Held-out test (final)",
+EVAL_TEST, EVAL_VAL = "Held-out test (final)", "Validation (used to pick settings)"
+
+
+def _keep_one_selected() -> None:
+    """Clicking the active segment clears a segmented control; one evaluation set must always stay selected."""
+    if st.session_state.eval_set is None:
+        st.session_state.eval_set = st.session_state.eval_set_last
+
+
+st.session_state.setdefault("eval_set", EVAL_TEST)
+st.session_state.setdefault("eval_set_last", EVAL_TEST)
+choice = st.segmented_control("Evaluation set", [EVAL_TEST, EVAL_VAL], key="eval_set", on_change=_keep_one_selected,
                               help="Test was evaluated exactly once after everything was frozen. Validation was used to choose hyperparameters and decision thresholds, so its numbers are slightly optimistic.")
-is_test = choice != "Validation (used to pick settings)"
+st.session_state.eval_set_last = choice or EVAL_TEST
+is_test = choice != EVAL_VAL
 if is_test:
     theme.badges("test", "frozen")
     results, n, prev = test["results"], test["n"], test["prevalence"]
