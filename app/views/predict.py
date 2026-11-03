@@ -30,10 +30,6 @@ if models is None:
 frozen = models["frozen"]
 K = frozen["cohort"]["K_days"]
 
-theme.callout(f"<b>How it works.</b> The file is turned into the same {frozen['n_features']} payment-free features used in training "
-              f"(events up to <b>{K} days after the student's first event</b>), then scored by the three frozen models using their frozen thresholds. "
-              "<b>Your file is processed in memory only; nothing is stored or sent anywhere.</b>", "info")
-
 left, right = st.columns([2, 3], gap="large")
 df, source_label, synthetic, complete = None, "", False, False
 with left:
@@ -58,7 +54,6 @@ with left:
                 st.warning(msg)
             df = parsed.df
     with tab_demo:
-        theme.callout("A randomly generated activity table in the EdNet format. <b>It is not a real student</b>; use it to see how the page works.", "warn", "⚠️")
         prof = st.radio("Profile", list(SYNTHETIC_PROFILES), format_func=lambda k: SYNTHETIC_PROFILES[k][0], horizontal=True)
         seed = st.number_input("Random seed", min_value=0, max_value=9999, value=11, step=1)
         if st.button("Generate and score a synthetic student", type="primary"):
@@ -72,8 +67,6 @@ with left:
 with right:
     if df is None:
         st.markdown("### Result")
-        st.info("Upload a file, or generate a synthetic student, to see a prediction. Nothing is shown until real input is processed — "
-                "there are no pre-filled example results.")
     else:
         try:
             prep = prepare(df, frozen, window_complete=complete)

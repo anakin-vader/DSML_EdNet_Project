@@ -204,7 +204,7 @@ def test_every_page_runs_without_errors(page):
     at = run_page(page)
     assert not at.exception, [e.value for e in at.exception]
     # Predict needs the git-ignored models; without them it shows a short "unavailable" notice instead of the full page.
-    assert not at.error and len(at.markdown) > (5 if HAVE_MODELS or page != "predict" else 1)
+    assert not at.error and len(at.markdown) > (5 if page != "predict" else 3 if HAVE_MODELS else 1)
 
 
 def test_router_entrypoint_runs():
