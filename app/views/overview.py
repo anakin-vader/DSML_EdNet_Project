@@ -71,9 +71,6 @@ with b:
 with c:
     d = test["paired_bootstrap"]["payment_free_models_vs_recency"]["vs_reference"]["hist_gb"]["pr_auc"]
     theme.kpi("Improvement", f"{d['mean_delta']:+.3f}", f"95% interval [{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}]")
-theme.callout("Machine learning beats the simple recency rule, but the gain is <b>modest</b> (F1 "
-              f"{r['hist_gb']['f1']:.3f} vs {r['recency']['f1']:.3f}). The model's value is a better <i>ranking</i> of who is at risk, not a different "
-              "decision for most students. See <b>Model Comparison</b> for the full evidence.", "info")
 
 theme.section("Why early activity matters", "Share of primary-cohort students (training split) who go inactive, by number of active days in their first week.")
 theme.badges("real")
