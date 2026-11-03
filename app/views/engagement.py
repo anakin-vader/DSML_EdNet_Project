@@ -28,8 +28,6 @@ with t1:
         theme.kpi("Median activity span", f"{pop['median_span_minutes']:.0f} min", "first to last event")
     with c3:
         theme.kpi("Active on a single day", theme.pct(pop["share_single_calendar_day"]), "of all students (UTC calendar day)")
-    theme.callout("Most students try the service once and leave: engagement is extremely heavy-tailed. This is why a model trained on all students "
-                  "would mostly learn 'one-session visitors never return', and why the primary cohort asks for a second active day.", "info")
     a, b = st.columns(2)
     with a:
         theme.section("Learning frequency", "Events logged per student")
@@ -52,7 +50,6 @@ with t1:
         m = ver["clock_evidence"]["first_ts_by_month"]
         st.plotly_chart(charts.bars(list(m), list(m.values()), xtitle="Month of first event", hover="%{x}<br>%{y:,} new students"),
                         width="stretch", config={"displayModeBar": False})
-        st.caption("Timestamps are shifted by the dataset authors; a shared calendar is a documented working assumption (see Fairness & Limitations).")
     with st.expander("View the numbers as a table"):
         st.dataframe(pd.DataFrame(pop["events_per_student"]).rename(columns={"bin": "events per student", "count": "students", "share": "share"}),
                      hide_index=True, width="stretch")
@@ -83,10 +80,6 @@ with t2:
     st.dataframe(df, hide_index=True, width="stretch", column_config={
         "Eligible students": st.column_config.NumberColumn(format="%d"), "Future-inactive": st.column_config.NumberColumn(format="percent"),
         "Inactive who return later": st.column_config.NumberColumn(format="percent"), "Recency ROC-AUC": st.column_config.NumberColumn(format="%.3f")})
-    theme.callout(f"<b>Locked choice: K = 7, H = 30, ≥ 5 events, ≥ 2 active days.</b> It gives {theme.fmt_int(f['eligible'])} students with a near-balanced "
-                  f"target ({theme.pct(p['pct_future_inactive'] / 100)} inactive), keeps the task early (one week), and a 30-day horizon cuts the share of "
-                  f"'inactive' students who simply return later from {primary_grid_row(grid, K=7, H=14)['reactivation_after_horizon_pct']:.1f}% (H = 14) "
-                  f"to {p['reactivation_after_horizon_pct']:.1f}%.", "info")
 
 with t3:
     theme.badges("real")
@@ -119,5 +112,3 @@ with t3:
                      "Future-inactive: median": s1["0.5"], "Future-inactive: IQR": f"{s1['0.25']:.2f} – {s1['0.75']:.2f}"})
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config={
         "Still active: median": st.column_config.NumberColumn(format="%.2f"), "Future-inactive: median": st.column_config.NumberColumn(format="%.2f")})
-    theme.callout("These are associations in historical data, not causes. Students who will go quiet already look quieter in week 1 — which is what the "
-                  "models exploit — but nothing here says an intervention would change the outcome.", "warn")
