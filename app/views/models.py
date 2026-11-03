@@ -35,9 +35,7 @@ st.session_state.eval_set_last = choice or EVAL_TEST
 is_test = choice != EVAL_VAL
 if is_test:
     theme.badges("test", "frozen")
-    results, n, prev = test["results"], test["n"], test["prevalence"]
-    theme.callout(f"<b>Held-out test, n = {theme.fmt_int(n)} students ({theme.pct(prev)} future-inactive).</b> Evaluated once with the thresholds frozen on validation. "
-                  "Nothing was tuned after seeing these numbers.", "info")
+    results, prev = test["results"], test["prevalence"]
 else:
     theme.badges("val", "frozen")
     results, n, prev = {**val}, val72["split_sizes"]["val"], val72["prevalence"]["val"]
@@ -71,8 +69,6 @@ table = pd.DataFrame(rows)
 for c_ in metric_cols:                                    # text; pandas turns a missing Brier/ECE into NaN, which must not print as "nan"
     table[c_] = table[c_].map(theme.fmt_metric)
 st.dataframe(table, hide_index=True, width="stretch")
-st.caption("★ primary model. Brier and ECE (expected calibration error) apply to probability models only (N/A for the rule-based baselines); lower is better. "
-           "'Always predict inactive' has recall 1 and precision equal to the prevalence — a trivial strategy that F1 alone would flatter.")
 
 a, b = st.columns(2)
 with a:
@@ -100,13 +96,6 @@ with a:
 with b:
     st.markdown("**Δ F1**")
     st.plotly_chart(charts.delta_forest(bd, "f1", ref_name, list(MODELS)), width="stretch", config={"displayModeBar": False})
-if is_test:
-    amongst = test["paired_bootstrap"]["among_payment_free_models_ref_hist_gb"]["vs_reference"]
-    rf, lr = amongst["random_forest"]["pr_auc"], amongst["logreg"]["pr_auc"]
-    theme.callout(f"All three models beat recency (intervals above zero). The gain in F1 is small (about {bd['hist_gb']['f1']['mean_delta']:+.2f} for the primary model), so the "
-                  f"practical benefit is a better <i>ranking</i> of students. Among the models: Random Forest vs HistGradientBoosting Δ PR-AUC {rf['mean_delta']:+.3f} "
-                  f"[{rf['ci95'][0]:+.3f}, {rf['ci95'][1]:+.3f}] — {'indistinguishable' if not rf['ci_excludes_zero'] else 'different'}; Logistic Regression "
-                  f"{lr['mean_delta']:+.3f} [{lr['ci95'][0]:+.3f}, {lr['ci95'][1]:+.3f}] — {'indistinguishable' if not lr['ci_excludes_zero'] else 'lower'}.", "info")
 
 # ---------------------------------------------------------------- confusion matrices
 theme.section("Confusion matrices", "Rows: what really happened. Each cell shows the count and its share of the row.")
@@ -121,15 +110,14 @@ st.caption(f"Primary model: of {theme.fmt_int(flagged)} students flagged as at-r
            f"it misses {theme.fmt_int(c['fn'])} of {theme.fmt_int(c['tp'] + c['fn'])} truly future-inactive students ({theme.pct(c['fn'] / (c['tp'] + c['fn']), 0)}).")
 
 # ---------------------------------------------------------------- calibration + trade-off
-theme.section("Calibration", "When a model says 0.7, do about 70% of such students go inactive?")
+theme.section("Calibration")
 if is_test:
     st.plotly_chart(charts.reliability({m: test["results"][m]["reliability"] for m in MODELS}), width="stretch", config={"displayModeBar": False})
     st.caption("Ten equal-sized bins of predicted probability on the held-out test set. Points on the dotted diagonal are perfectly calibrated.")
 else:
     theme.callout("Reliability bins were stored for the held-out test only. On validation the summary scores are shown in the table above (Brier, ECE).", "info")
 
-theme.section("Decision threshold and the precision–recall trade-off",
-              "Flagging more students catches more future-inactive students (recall) but raises false alarms (lower precision). Which point is right is a policy choice.")
+theme.section("Decision threshold and the precision–recall trade-off")
 theme.badges("test")
 rows = test["primary_tradeoff"]
 st.plotly_chart(charts.tradeoff(rows, test["results"]["hist_gb"]["predicted_positive_rate"]), width="stretch", config={"displayModeBar": False})
@@ -148,11 +136,3 @@ with a:
     st.plotly_chart(charts.curves(cur, "pr", [*MODELS, "recency"]), width="stretch", config={"displayModeBar": False})
 with b:
     st.plotly_chart(charts.curves(cur, "roc", [*MODELS, "recency"]), width="stretch", config={"displayModeBar": False})
-st.caption(f"Curves are drawn from the frozen models' scores on the validation split (n = {theme.fmt_int(cur['n'])}). The one-time test evaluation stored its "
-           "metrics, confusion matrices and reliability bins but not per-student scores, and the test set is not re-scored, so test curves are not available.")
-
-theme.section("How to read this page")
-st.markdown("- **PR-AUC** summarises precision across all recall levels; the 'no-skill' value equals the share of future-inactive students.\n"
-            "- **ROC-AUC** is the chance that a random future-inactive student is scored above a random active one (0.5 = chance).\n"
-            "- **Thresholded metrics** (precision, recall, F1, accuracy, confusion matrices) depend on the frozen decision threshold.\n"
-            "- The recency baseline flags students whose last event was long ago; beating it is the real test of whether the extra features add value.")
