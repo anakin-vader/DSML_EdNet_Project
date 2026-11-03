@@ -139,7 +139,3 @@ with right:
                        "A comparison, not an explanation of the prediction.")
             with st.expander(f"The {frozen['n_features']} features the model received"):
                 st.dataframe(prep.features.T.rename(columns={0: "value"}), width="stretch")
-            with st.expander("What was ignored or adjusted"):
-                st.write({"first event (UTC)": ind["first_event_utc"], "prediction anchor (UTC)": ind["anchor_utc"],
-                          "events after the anchor (ignored)": ind["events_after_anchor_ignored"], "payment events (ignored by design)": ind["payment_events_ignored"],
-                          "exact duplicate rows dropped": ind["exact_duplicates_dropped"]})
