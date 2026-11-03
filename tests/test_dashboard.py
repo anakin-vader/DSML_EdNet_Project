@@ -229,7 +229,7 @@ def test_overview_numbers_on_the_page_are_the_report_numbers():
 
 def test_fairness_page_never_claims_fairness_is_proven():
     t = page_text(run_page("fairness"))
-    assert "does not prove" in t and "not confirmed academic dropout" in t
+    assert "does not prove" in t and "Target is a proxy" in t
     assert "is fair" not in t.replace("does not prove the model is fair", "")
 
 

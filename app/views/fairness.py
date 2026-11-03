@@ -16,8 +16,6 @@ abl, test, o = need(report, "ablation"), need(report, "test"), need(overview)
 
 theme.hero("Fairness & Model Limitations", "What happens when payment status is allowed — or not allowed — to influence the predictions, who is flagged, "
            "and what these results can and cannot tell us.", "RESPONSIBLE USE")
-theme.callout("<b>Predictions identify possible future inactivity, not confirmed academic dropout.</b> A flag means \"this student's first week looks like "
-              "that of students who later went quiet for 30 days\". It is not a judgement about the student and not evidence they will fail.", "warn", "⚠️")
 
 # ------------------------------------------------------------------------------------------------ ablation
 theme.section("1 · The payment-feature ablation",
@@ -31,10 +29,6 @@ with b:
     theme.kpi("Inactive: payers vs non-payers", f"{100 * g['inactive_rate_payers']:.0f}% vs {100 * g['inactive_rate_non_payers']:.0f}%", "a very large raw gap")
 with c:
     theme.kpi("Payers who pay on day 0", theme.pct(tim["share_first_pay_on_day0"], 0), "payment is mostly an onboarding status")
-st.markdown(
-    "Four features count payment events directly, and payment events also feed other features (event counts, shares, recency, sessions). "
-    "So the ablation has two versions: **A** drops the four payment columns; **B** (the approach we adopted) removes payment events from *every* feature. "
-    "Cohort, labels and splits are identical in all versions, and the models keep their originally selected hyperparameters (no re-tuning).")
 theme.badges("val")
 r, bo = abl["results_validation"], abl["paired_bootstrap_variant_vs_original"]
 variants = {"Original (72 features, with payment)": "{m}", "A · 4 payment columns dropped (68)": "{m}__A_drop_4_columns", "B · payment events removed (68) — adopted": "{m}__B_payment_events_removed"}
@@ -47,23 +41,15 @@ for m in MODELS:
         d = bo[m][key.format(m=m)]["pr_auc"]
         rows.append({"Model": MODEL_LABEL[m], "Variant": name, "Δ PR-AUC vs original": d["mean_delta"], "95% interval": f"[{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}]"})
 st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config={"Δ PR-AUC vs original": st.column_config.NumberColumn(format="%+.3f")})
-vr = abl["paired_bootstrap_vs_recency"]["recency_B"]["hist_gb__B_payment_events_removed"]["pr_auc"]
-drops = [-bo[m][f"{m}__B_payment_events_removed"]["pr_auc"]["mean_delta"] for m in MODELS]
-theme.callout(f"Removing payment information from every feature costs {min(drops):.3f}–{max(drops):.3f} PR-AUC on validation; every drop is statistically clear but small. Without payment, HistGradientBoosting "
-              f"still beats a recency baseline built from learning events only: Δ PR-AUC {vr['mean_delta']:+.3f} [{vr['ci95'][0]:+.3f}, {vr['ci95'][1]:+.3f}]. "
-              "Without payment, the top drivers are all learning behaviours (recency, active minutes, distinct items, gaps between sessions).", "info")
 
 theme.section("2 · Original versus payment-free model on the held-out test set")
 theme.badges("test")
 t = test["results"]
 ref, prim = t["hist_gb__REFERENCE_72_features"], t["hist_gb"]
-d = test["paired_bootstrap"]["primary_vs_its_72_feature_reference"]["vs_reference"]["hist_gb"]["pr_auc"]
 rows = [{"Model": "Primary · payment-free HistGradientBoosting", **{k: prim[k] for k in ("pr_auc", "roc_auc", "precision", "recall", "f1")}},
         {"Model": "Reference · 72-feature HistGradientBoosting (with payment)", **{k: ref[k] for k in ("pr_auc", "roc_auc", "precision", "recall", "f1")}}]
 st.dataframe(pd.DataFrame(rows).rename(columns={"pr_auc": "PR-AUC", "roc_auc": "ROC-AUC", "precision": "Precision", "recall": "Recall", "f1": "F1"}),
              hide_index=True, width="stretch", column_config={k: st.column_config.NumberColumn(format="%.3f") for k in ("PR-AUC", "ROC-AUC", "Precision", "Recall", "F1")})
-st.caption(f"The payment-free model gives up {-d['mean_delta']:.3f} PR-AUC [{-d['ci95'][1]:.3f}, {-d['ci95'][0]:.3f}] on the test set. "
-           "The 72-feature models were pre-specified references only; their test scores played no part in choosing the primary model.")
 
 # ------------------------------------------------------------------------------------------------ who is flagged
 theme.section("3 · Who gets flagged? Payers versus non-payers (held-out test)", "Payers are "
@@ -111,8 +97,6 @@ with b:
     theme.kpi("Missed", theme.pct(c["fn"] / (c["fn"] + c["tp"]), 0), f"of {theme.fmt_int(c['fn'] + c['tp'])} future-inactive students were not flagged")
 with c2:
     theme.kpi("Flagged overall", theme.pct(prim["predicted_positive_rate"], 0), "at the F1-optimal frozen threshold")
-st.markdown("The threshold maximises F1, which favours catching inactive students over avoiding false alarms. A deployment that contacts every flagged student "
-            "would contact many who did not need it; a stricter threshold trades recall for precision (see *Model Comparison*).")
 
 # ------------------------------------------------------------------------------------------------ limitations
 tb = test["paired_bootstrap"]["payment_free_models_vs_recency"]["vs_reference"]["hist_gb"]
