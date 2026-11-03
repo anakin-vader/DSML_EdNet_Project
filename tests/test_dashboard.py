@@ -218,7 +218,7 @@ def test_model_page_labels_test_and_validation_and_marks_the_primary():
     first_row = str(at.dataframe[0].value["Model"].iloc[0])
     assert "REAL · HELD-OUT TEST" in t and first_row.startswith("★") and "HistGradientBoosting" in first_row
     at.segmented_control[0].set_value("Validation (used to pick settings)").run()
-    assert not at.exception and "REAL · VALIDATION" in page_text(at) and "optimistic" in page_text(at)
+    assert not at.exception and "REAL · VALIDATION" in page_text(at) and at.segmented_control[0].value == "Validation (used to pick settings)"
 
 
 def test_overview_numbers_on_the_page_are_the_report_numbers():

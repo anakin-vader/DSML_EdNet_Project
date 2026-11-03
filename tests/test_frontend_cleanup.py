@@ -45,17 +45,17 @@ def test_evaluation_selector_swaps_saved_numbers_and_labels():
     saved_test = json.loads((PROJECT_ROOT / "reports" / "phase5_test" / "metrics.json").read_text(encoding="utf-8"))
     at = _models()
     t = _text(at)
-    assert "REAL · HELD-OUT TEST" in t and "FROZEN MODEL" in t and "Validation, n =" not in t
+    assert "REAL · HELD-OUT TEST" in t and "FROZEN MODEL" in t and at.segmented_control[0].value == TEST_SET
     assert str(at.dataframe[0].value["PR-AUC"].iloc[0]) == f"{saved_test['results']['hist_gb']['pr_auc']:.3f}"
     test_table = at.dataframe[0].value.copy()
 
     at.segmented_control[0].set_value(VAL_SET).run()
     t = _text(at)
-    assert not at.exception and "REAL · VALIDATION" in t and "Validation, n =" in t and "optimistic" in t
+    assert not at.exception and "REAL · VALIDATION" in t and at.segmented_control[0].value == VAL_SET
     assert not at.dataframe[0].value.equals(test_table)                       # a different saved report, not a re-render of the test one
 
     at.segmented_control[0].set_value(TEST_SET).run()
-    assert "Validation, n =" not in _text(at) and at.dataframe[0].value.equals(test_table)
+    assert at.segmented_control[0].value == TEST_SET and at.dataframe[0].value.equals(test_table)
 
 
 @pytest.mark.parametrize("start", [TEST_SET, VAL_SET])
@@ -64,4 +64,4 @@ def test_clicking_the_active_segment_keeps_it_selected(start):
     at.segmented_control[0].set_value(start).run()
     at.segmented_control[0].set_value(None).run()                              # what a click on the highlighted segment sends
     assert not at.exception and at.segmented_control[0].value == start
-    assert (("Validation, n =" in _text(at)) == (start == VAL_SET))
+    assert at.dataframe[0].value.equals(_models().dataframe[0].value) == (start == TEST_SET)   # the table still matches the chosen set

@@ -38,9 +38,7 @@ if is_test:
     results, prev = test["results"], test["prevalence"]
 else:
     theme.badges("val", "frozen")
-    results, n, prev = {**val}, val72["split_sizes"]["val"], val72["prevalence"]["val"]
-    theme.callout(f"<b>Validation, n = {theme.fmt_int(n)} students.</b> The same split was used to select hyperparameters and thresholds, so these numbers are "
-                  "<b>optimistic</b>. Use the held-out test view for the final claims.", "warn")
+    results, prev = {**val}, val72["prevalence"]["val"]
 
 prim = results["hist_gb"]
 cols = st.columns(5)
@@ -81,8 +79,7 @@ with b:
                     width="stretch", config={"displayModeBar": False})
 
 # ---------------------------------------------------------------- bootstrap
-theme.section("Do the models really beat the recency baseline?",
-              "Paired bootstrap (the same resampled students for every model). If the interval excludes zero, the difference is not just sampling noise.")
+theme.section("Do the models really beat the recency baseline?")
 if is_test:
     boot = test["paired_bootstrap"]["payment_free_models_vs_recency"]
     bd = boot["vs_reference"]
@@ -110,12 +107,10 @@ st.caption(f"Primary model: of {theme.fmt_int(flagged)} students flagged as at-r
            f"it misses {theme.fmt_int(c['fn'])} of {theme.fmt_int(c['tp'] + c['fn'])} truly future-inactive students ({theme.pct(c['fn'] / (c['tp'] + c['fn']), 0)}).")
 
 # ---------------------------------------------------------------- calibration + trade-off
-theme.section("Calibration")
 if is_test:
+    theme.section("Calibration")
     st.plotly_chart(charts.reliability({m: test["results"][m]["reliability"] for m in MODELS}), width="stretch", config={"displayModeBar": False})
     st.caption("Ten equal-sized bins of predicted probability on the held-out test set. Points on the dotted diagonal are perfectly calibrated.")
-else:
-    theme.callout("Reliability bins were stored for the held-out test only. On validation the summary scores are shown in the table above (Brier, ECE).", "info")
 
 theme.section("Decision threshold and the precision–recall trade-off")
 theme.badges("test")
