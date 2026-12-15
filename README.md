@@ -14,6 +14,7 @@ results in a Streamlit dashboard.
 | `docs/project_report.md` | Problem, dataset, preprocessing, features, target, models, methodology, results, fairness, limitations, dashboard |
 | `docs/methodology.md` | Method detail, leakage controls, timestamp assumption, payment ablation |
 | `docs/results.md` | Held-out test tables and interpretation |
+| `docs/accuracy_investigation.md` | Why test accuracy is ~71%, the validation-only threshold sweep and the cross-validated pace-feature experiment (not held-out results; the official model is unchanged) |
 | `docs/demo_guide.md` | Professor-facing demonstration script, page-by-page notes, troubleshooting |
 | `docs/viva_qa.md` | Likely viva questions with concise answers |
 | `HANDOFF.md`, `CLAUDE.md` | Cross-device state, project conventions |
