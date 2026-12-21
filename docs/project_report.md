@@ -19,8 +19,11 @@ Objectives
 6. Present everything in a Streamlit dashboard whose numbers come only from saved reports and frozen models.
 
 ## 2. Dataset: EdNet-KT4
-EdNet (Riiid, CC BY-NC 4.0) is a large click-stream log from the Santa TOEIC learning app. KT4 is the most detailed
-level: one CSV per student, one row per interaction.
+EdNet, provided by Riiid AI Research, is a large click-stream log from the Santa TOEIC learning app. KT4 is the most detailed
+level: one CSV per student, one row per interaction. Dataset source: [official EdNet repository](https://github.com/riiid/ednet),
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Cite Choi et al. (2020), *EdNet: A Large-Scale Hierarchical
+Dataset in Education*, AIED 2020 ([arXiv:1912.03072](https://arxiv.org/abs/1912.03072)). The preprocessing below describes this
+project’s transformations of KT4.
 
 | Column | Meaning |
 |---|---|

@@ -1,5 +1,7 @@
 # HANDOFF.md — cross-device continuation
 
+This development log preserves the phase decisions and historical verification results. For current setup, data attribution and privacy safeguards, see [README.md](README.md). Local archive locations are supplied through EDNET_ZIP.
+
 _Last updated: 2026-10-27 (desktop: release verification + final polish; see "Desktop release verification and final polish"). Deadline: **2026-10-31**. Read `CLAUDE.md` first._
 
 ## Frontend cleanup (2026-11-02, presentation only; no models, thresholds, reports or data touched)
@@ -224,7 +226,7 @@ Cost: CPU sklearn only; estimated 10-20 min total (not measured). GPU not needed
 **New tests (`tests/test_release_hardening.py`, 30; plus the eligibility test no longer needs models):** loader failure modes (8 tamper cases), invalid probability, verifier logic (fixture models), CRLF-tolerant freeze hash, BOM/garbage/extra-column/float-timestamp uploads, window boundary, duplicates + shuffle invariance, non-finite features, missing frozen feature, Predict page with fixture models / scoring failure / no models, and a **real-data parity test**: 60 real EdNet sample students (local 3k cache) -> raw CSV strings -> upload path -> `prepare()` == `window_table()` on the cache (rtol 1e-9). Loader/page tests use tiny FIXTURE models trained on random numbers and test logic only; they are not evidence about the real frozen models.
 **New command:** `.\tasks.ps1 verify [--out DIR] [--no-pytest] [--require-real-parity]` (`pipeline/verify_release.py`). Checks: freeze file == file hashed by the held-out test (CRLF-tolerant), test report vs freeze (primary, n, 68 features, 3 thresholds), feature path invariances, model files/hashes/load/feature order/thresholds, dashboard inference == direct inference for 3 synthetic students x 3 models, flags vs frozen thresholds, model-dependent pytest (fails if any model test is skipped), optional real-data parity. Verdict PASS 0 / FAIL 1 / INCOMPLETE 2. **On this laptop it returns INCOMPLETE (exit 2)**: freeze_file, report_consistency and feature_path PASS; the 4 model checks BLOCKED. That is the honest state until `models/final/` is present.
 **Tests (laptop):** 114 passed, 7 skipped (6 need `models/final/`, 1 needs `EDNET_ZIP` + features). Was 83 / 8.
-**Blockers that need the desktop (or `models/final/` copied):** (1) `.\tasks.ps1 verify --out reports\release_verification` -> expect PASS; (2) with `EDNET_ZIP` set, `verify --require-real-parity`; (3) a live click-through of Predict with real models; (4) review/commit the generated verification report if wanted. review before remote synchronization.
+**Blockers that need the desktop (or `models/final/` copied):** (1) `.\tasks.ps1 verify --out reports\release_verification` -> expect PASS; (2) with `EDNET_ZIP` set, `verify --require-real-parity`; (3) a live click-through of Predict with real models; (4) review/commit the generated verification report if wanted. Review before remote synchronization.
 **Not changed:** models, thresholds, metrics, splits, reports, test evaluation.
 **Evidence-based completion: ~97%.** Remaining 3% = items (1)-(3) above, which can only be verified with the real binaries.
 

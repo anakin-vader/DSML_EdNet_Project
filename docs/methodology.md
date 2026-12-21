@@ -78,6 +78,6 @@ payment events the gap narrows (recall 77% vs 88%). Group-wise calibration shows
 validation-set descriptions on one platform, not a fairness audit, and no causal claim is made.
 
 ## 6. Data handling
-The archive is streamed from the ZIP (never extracted) into a compact Parquet event cache (0.88 GB, git-ignored); features
-are built from that cache in one parallel pass with resumable shards (~20 s). EdNet is CC BY-NC 4.0 and is not
-redistributed; only small aggregate reports are tracked in git.
+The archive is streamed from the ZIP into a compact Parquet event cache (0.88 GB, git-ignored). The pipeline validates the schema, normalises event categories, removes exact duplicate events and builds features in one parallel pass with resumable shards (~20 s). The relative-time feature and cohort transformations, train/validation/test protocol and payment-event ablation are documented above.
+
+The original dataset is [EdNet-KT4 by Riiid AI Research](https://github.com/riiid/ednet), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the research citation is in the [README](../README.md#data-provenance-and-licence). The public repository distributes only reviewed aggregate outputs and synthetic demonstration/test inputs. The archive, event cache, user-level cohort and feature tables, individual predictions and model weights remain local.

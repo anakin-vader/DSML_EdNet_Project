@@ -9,11 +9,11 @@ Project state lives in `HANDOFF.md` — read it first, update it at the end of e
 - **Timestamps are shifted** by the dataset authors ("shifted by fixed values"; scope unspecified). A shared calendar is a **documented working assumption, not an established fact** (`timestamps_shared_clock: true`, `shared_clock_status: working_assumption`). Features use only within-user relative time; no calendar/hour-of-day features and no temporal holdout. The assumption is used only for the right-censoring guard, which stays with its sensitivity checks.
 - **No leakage:** user-level splits (one row per user); features use `ts <= anchor` only; preprocessing fit on train only; thresholds chosen on validation; test touched once.
 - Always compare ML models against the recency baseline (paired bootstrap).
-- **Never commit** datasets, parquet shards, model binaries, venvs, `.env`, credentials. EdNet is CC BY-NC 4.0 — do not redistribute data.
+- **Never commit** raw or derived student records, model binaries, credentials, machine-local paths, or local environments. Use generated synthetic fixtures. EdNet is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); include only reviewed aggregate reports.
 - **Never invent results.** Dashboard numbers come only from `reports/<run>/metrics.json` written by real runs; synthetic data must be badged as synthetic and never shown with accuracy.
 - Do not extract the full archive; stream from the zip (`zipfile`) one user at a time.
 
-## Machines
+## Resource requirements
 - **Demo environment:** scaffolding, synthetic tests, ≤~3k-user samples, docs, dashboard skeleton. No full extraction, no heavy training.
 - **Full-pipeline environment:** full verification, feature build, tuning, final training. GPU not required for the sklearn models.
 
